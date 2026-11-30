@@ -68,13 +68,9 @@
 388 slm_cli/tests/token_train_cli.rs
 447 slm_server/src/http/tests.rs
 146 slm_server/tests/common/llama.rs
-153 slm_server/tests/common/mod.rs
 434 slm_server/tests/imported_e2e.rs
 147 slm_wasm/demo/demo.test.js
 269 slm_wasm/src/lib.rs
-173 slm_wasm/src/test_support.rs
-436 slm_wasm/src/text.rs
-439 slm_wasm/src/token_model.rs
 158 slm_wasm/tests/node.rs
 214 tests/tests/synth/mod.rs
 147 tests/tests/test_gguf_export.rs

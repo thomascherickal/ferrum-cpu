@@ -1,66 +1,4 @@
-//! Tiny trained models shared by the unit tests (the bytes the browser would fetch).
-
-use ferrum_core::model::Sequential;
-use ferrum_core::{
-    to_bytes, Embedding, GenerativeSLM, LayerNorm, Linear, ModelMetadata, Normalizer, Rng,
-    TaskType, TransformerBlock, TransformerConfig,
-};
-
-const CORPUS: &str = "the cat sat on the mat. the dog sat on the log. ";
-
-fn config(vocab_size: usize) -> TransformerConfig {
-    TransformerConfig {
-        context_len: 16,
-        embed_dim: 16,
-        num_heads: 2,
-        num_blocks: 2,
-        hidden_dim: 32,
-        epochs: 3,
-        vocab_size,
-        ..TransformerConfig::default()
-    }
-}
-
-fn train(vocab_size: usize) -> GenerativeSLM {
-    let corpus = CORPUS.repeat(20);
-    GenerativeSLM::train_transformer_config(
-        &corpus,
-        &config(vocab_size),
-        &mut Rng::new(3),
-        |_, _| {},
-    )
-    .unwrap()
-}
-
-use std::sync::OnceLock;
-
-static BYTES_F32: OnceLock<Vec<u8>> = OnceLock::new();
-static BYTES_INT8: OnceLock<Vec<u8>> = OnceLock::new();
-static BYTES_CHAR: OnceLock<Vec<u8>> = OnceLock::new();
-
-/// A tiny BPE model, f32 or int8, as the library and as bytes.
-pub fn trained(quantized: bool) -> (GenerativeSLM, Vec<u8>) {
-    let cell = if quantized { &BYTES_INT8 } else { &BYTES_F32 };
-    let bytes = cell
-        .get_or_init(|| {
-            let m = train(280);
-            if quantized {
-                m.to_bytes_quantized().unwrap()
-            } else {
-                m.to_bytes().unwrap()
-            }
-        })
-        .clone();
-    (GenerativeSLM::from_bytes(&bytes).unwrap(), bytes)
-}
-
-/// A tiny character-level model (`vocab_size == 0`), f32.
-pub fn trained_char() -> (GenerativeSLM, Vec<u8>) {
-    let bytes = BYTES_CHAR
-        .get_or_init(|| train(0).to_bytes().unwrap())
-        .clone();
-    (GenerativeSLM::from_bytes(&bytes).unwrap(), bytes)
-}
+use super::*;
 
 /// The layers and metadata of a hand-built (untrained) text model: vocab 10, context 8, one block.
 #[allow(clippy::type_complexity)]
@@ -159,15 +97,4 @@ pub fn hand_made() -> (
         tokenizer_state: String::new(),
     };
     (emb, tb, ln_final, lm_head, norm, meta)
-}
-
-/// [`hand_made`] as GGUF bytes.
-pub fn hand_made_bytes() -> Vec<u8> {
-    let (emb, tb, ln, head, norm, meta) = hand_made();
-    let model = Sequential::new()
-        .with(Box::new(emb))
-        .with(Box::new(tb))
-        .with(Box::new(ln))
-        .with(Box::new(head));
-    to_bytes(&model, &norm, &meta).unwrap()
 }
