@@ -320,7 +320,7 @@ mod tests {
             .unwrap_err()
             .starts_with("no files found under"));
         let mut unwrite = options(&d, &text);
-        unwrite.out = "/nonexistent_dir_12345/out.tokens".into();
+        unwrite.out = text.join("out.tokens").to_string_lossy().into();
         assert!(tokenize(&unwrite, &mut dummy_progress).is_err());
 
         // Invalid UTF-8: the file and the byte.

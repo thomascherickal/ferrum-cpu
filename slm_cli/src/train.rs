@@ -597,7 +597,7 @@ mod tests {
         train(&cmd_raw).unwrap();
 
         // Coverage for save failure and missing corpus with checkpoint
-        let bad_out = "/dev/null/impossible.gguf";
+        let bad_out = &format!("{corpus}/impossible.gguf");
         assert!(train_and_save_input(Input::Text(&text), &corpus, bad_out, &a_mem).is_err());
         assert!(train(&[
             "/dev/null/missing.txt",
