@@ -1,7 +1,6 @@
 //! `export-gguf`: re-quantize / convert a GGUF.
 
 use crate::args::*;
-use crate::memory::*;
 use crate::validate::*;
 
 pub(crate) fn cmd_export_gguf(args: &Args) -> Result<(), Box<dyn std::error::Error>> {
@@ -35,46 +34,7 @@ pub(crate) fn cmd_export_gguf(args: &Args) -> Result<(), Box<dyn std::error::Err
         .map(|s| s.trim())
         .filter(|s| !s.is_empty());
 
-    // Export loads f32 masters AND builds the whole encoded output in memory
-    // before the atomic write, so peak ≈ model + output buffer (which for a
-    // lossless f32 target is another full model's worth). Applying a --resume
-    // checkpoint has its own, separate transient peak: the checkpoint bytes
-    // plus one decoded parameter on top of the model, freed before the write.
-    let est_model = estimate_resident_bytes(&g, None);
-    let est_out = match quant {
-        GgufQuant::F32 => est_model,
-        GgufQuant::F16 => est_model / 2,
-        _ => est_model / 3, // quantized outputs are smaller; /3 is conservative
-    };
-    let write_peak = est_model.saturating_add(est_out);
-    let est = match resume {
-        Some(ckpt) => resume_peak_bytes(est_model, file_len(ckpt)).max(write_peak),
-        None => write_peak,
-    };
-    if resume.is_some() {
-        println!(
-            "  estimated peak ≈ {:.2} GB  (checkpoint apply: model + checkpoint bytes + one parameter)",
-            est as f64 / 1e9
-        );
-    } else {
-        println!(
-            "  estimated peak ≈ {:.2} GB  (f32 model {:.2} + output buffer {:.2})",
-            est as f64 / 1e9,
-            est_model as f64 / 1e9,
-            est_out as f64 / 1e9
-        );
-    }
-    if let Some(e) = available_memory_bytes().and_then(|avail| {
-        memory_error(
-            "peak memory",
-            est,
-            avail,
-            args.has("force"),
-            "pass --force to attempt it anyway.",
-        )
-    }) {
-        return Err(e.into());
-    }
+    check_export_memory(args, &g, quant, resume)?;
 
     println!("Loading weights (f32)…");
     let mut model = crate::util::fmt_err(g.load_llama_prec(None), "cannot load model")?;
@@ -92,42 +52,20 @@ pub(crate) fn cmd_export_gguf(args: &Args) -> Result<(), Box<dyn std::error::Err
         "export failed",
     )?;
 
-    // Per-type tensor summary, read back from the written file — this both
-    // shows what was actually emitted (block-alignment fallbacks appear as
-    // F16 counts) and proves the output re-opens.
-    let gout = crate::util::fmt_err(Gguf::open(out_path), "written file failed to re-open")?;
-    let mut counts: std::collections::BTreeMap<u32, usize> = std::collections::BTreeMap::new();
-    for t in &gout.tensors {
-        *counts.entry(t.ggml_type).or_default() += 1;
-    }
-    let summary: Vec<String> = counts
-        .iter()
-        .map(|(ty, n)| format!("{n}× {}", ggml_type_name(*ty)))
-        .collect();
-    println!("  tensors: {}", summary.join(", "));
+    print_tensor_summary(out_path)?;
 
     let sz = std::fs::metadata(out_path).map(|m| m.len()).unwrap_or(0);
     println!("Done: {out_path}  ({:.2} MB)", sz as f64 / 1e6);
     Ok(())
 }
 
-/// Human name for the GGML tensor-type ids the exporter can emit.
-pub(crate) fn ggml_type_name(t: u32) -> String {
-    match t {
-        0 => "F32".into(),
-        1 => "F16".into(),
-        2 => "Q4_0".into(),
-        3 => "Q4_1".into(),
-        6 => "Q5_0".into(),
-        7 => "Q5_1".into(),
-        8 => "Q8_0".into(),
-        9 => "Q8_1".into(),
-        12 => "Q4_K".into(),
-        13 => "Q5_K".into(),
-        14 => "Q6_K".into(),
-        other => format!("type{other}"),
-    }
-}
+mod memory_check;
+mod summary;
+
+use memory_check::check_export_memory;
+#[cfg(test)]
+use summary::ggml_type_name;
+use summary::print_tensor_summary;
 
 #[cfg(test)]
 mod tests;

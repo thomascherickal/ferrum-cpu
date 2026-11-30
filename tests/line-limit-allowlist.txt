@@ -3,13 +3,11 @@
 311 ferrum_core/benches/gemm.rs
 353 ferrum_core/src/gguf/llama/mod.rs
 458 ferrum_core/src/gguf/llama/tests.rs
-111 ferrum_core/src/gguf/num_array/mod.rs
 420 ferrum_core/src/gguf/test_support.rs
 453 ferrum_core/src/gguf_tokenizer/mod.rs
 221 ferrum_core/src/gguf_write/llama/mod.rs
 184 ferrum_core/src/gguf_write/test_support.rs
 551 ferrum_core/src/layer/transformer/mod.rs
-138 ferrum_core/src/lib.rs
 238 ferrum_core/src/llm_train/finetune/mod.rs
 396 ferrum_core/src/loader/decode/tests.rs
 391 ferrum_core/src/loader/gpt2/tests.rs
@@ -22,7 +20,6 @@
 165 ferrum_core/src/train_transformer/backward/mod.rs
 145 ferrum_core/src/train_transformer/forward/mod.rs
 196 ferrum_core/src/train_transformer/threaded/mod.rs
-128 ferrum_core/src/verbose/mod.rs
 283 ferrum_core/src/verbose_trace_tests.rs
 197 ferrum_gui/src/commands/export/mod.rs
 344 ferrum_gui/src/commands/finetune/mod.rs
@@ -52,7 +49,6 @@
 256 ferrum_gui/ui/tests/tooltip.test.js
 342 scripts/update_metrics.sh
 451 slm_cli/src/args/tests.rs
-133 slm_cli/src/export/mod.rs
 277 slm_cli/src/finetune/mod.rs
 346 slm_cli/src/main.rs
 387 slm_cli/src/prepare/mod.rs

@@ -11,11 +11,10 @@ use crate::gguf::format::{
 };
 use crate::gguf::MetaValue;
 
-fn le<const N: usize>(b: &[u8]) -> [u8; N] {
-    let mut a = [0u8; N];
-    a.copy_from_slice(b);
-    a
-}
+mod le;
+mod meta;
+
+use le::le;
 
 macro_rules! num_array {
     ($($V:ident($T:ty) $tag:ident $size:literal, $dec:expr, $enc:expr;)*) => {
@@ -93,18 +92,6 @@ num_array! {
         |x: &i64, o: &mut Vec<u8>| o.extend_from_slice(&x.to_le_bytes());
     F64(f64) VT_F64 8, |b: &[u8]| f64::from_le_bytes(le(b)),
         |x: &f64, o: &mut Vec<u8>| o.extend_from_slice(&x.to_le_bytes());
-}
-
-impl NumArray {
-    /// Wrap as a [`MetaValue`]. An empty array becomes `MetaValue::Array(vec![])`,
-    /// which is what the reader yields and how the writer has always encoded it.
-    pub fn into_meta(self) -> MetaValue {
-        if self.is_empty() {
-            MetaValue::Array(Vec::new())
-        } else {
-            MetaValue::Nums(self)
-        }
-    }
 }
 
 #[cfg(test)]
