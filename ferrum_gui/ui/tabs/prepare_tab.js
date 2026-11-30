@@ -7,22 +7,16 @@
   const fmtInt = (n) => Number(n).toLocaleString("en-US");
   const fmtMb = (b) => (b / 1e6).toFixed(1) + " MB";
 
+  const CHECKS = { dedup: "dpDedup", nfkc: "dpNfkc", lowercase: "dpLower", stripGutenberg: "dpGutenberg", lossy: "dpLossy" };
   // The form as `prepare_dataset` parameters. Throws an Error with a plain message.
   function readParams($) {
     const inputs = $("dpInputs").value.split("\n").map((s) => s.trim()).filter(Boolean);
     if (!inputs.length) throw new Error("Add at least one input file or folder");
     const outDir = $("dpOut").value.trim();
     if (!outDir) throw new Error("Output folder is required");
-    const whole = (id, name) => {
-      const v = Number($(id).value);
-      if (!Number.isInteger(v) || v < 0) throw new Error(name + " must be a whole number, 0 or more");
-      return v;
-    };
-    const frac = (id, name) => {
-      const v = Number($(id).value);
-      if (!Number.isFinite(v) || v < 0 || v >= 1) throw new Error(name + " must be at least 0 and below 1");
-      return v;
-    };
+    const num = (id, name, ok, msg) => { const v = Number($(id).value); if (!ok(v)) throw new Error(name + msg); return v; };
+    const whole = (id, name) => num(id, name, (v) => Number.isInteger(v) && v >= 0, " must be a whole number, 0 or more");
+    const frac = (id, name) => num(id, name, (v) => Number.isFinite(v) && v >= 0 && v < 1, " must be at least 0 and below 1");
     const valFrac = frac("dpVal", "Validation share");
     const testFrac = frac("dpTest", "Test share");
     if (valFrac + testFrac >= 1) throw new Error("Validation share and test share must add up to less than 1");
@@ -32,11 +26,7 @@
       minChars: whole("dpMin", "Min chars"),
       maxChars: whole("dpMax", "Max chars"),
       docSep: $("dpSep").value,
-      dedup: $("dpDedup").checked,
-      nfkc: $("dpNfkc").checked,
-      lowercase: $("dpLower").checked,
-      stripGutenberg: $("dpGutenberg").checked,
-      lossy: $("dpLossy").checked,
+      ...Object.fromEntries(Object.entries(CHECKS).map(([key, id]) => [key, $(id).checked])),
     };
   }
 

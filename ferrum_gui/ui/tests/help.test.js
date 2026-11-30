@@ -81,27 +81,14 @@ for (const [id, re] of TERMS) {
 
 // Claims about defaults must match the page: spot-check a few against index.html.
 const def = (id) => (html.match(new RegExp(`id="${id}"[^>]*value="([^"]*)"`)) || [])[1];
-assert.strictEqual(def("trContext"), "16");
-assert.match(HELP.trContext.what, /Default 16/);
-assert.strictEqual(def("trEmbed"), "32");
-assert.match(HELP.trEmbed.what, /Default 32/);
-assert.strictEqual(def("trEpochs"), "100");
-assert.match(HELP.trEpochs.what, /Default 100/);
-assert.strictEqual(def("trLr"), "0.01");
-assert.match(HELP.trLr.what, /Default 0\.01/);
-assert.strictEqual(def("trBatch"), "16");
-assert.match(HELP.trBatch.what, /Default 16/);
-assert.strictEqual(def("trVocab"), "512");
-assert.match(HELP.trVocab.what, /Default 512/);
-assert.strictEqual(def("trSeed"), "1337");
-assert.strictEqual(def("genChars"), "200");
-assert.strictEqual(def("genTemp"), "0.8");
-assert.strictEqual(def("ggMax"), "64");
-assert.strictEqual(def("ftEpochs"), "3");
-assert.strictEqual(def("ftLr"), "0.0001");
-assert.strictEqual(def("ftBatch"), "8");
-assert.strictEqual(def("ftSeq"), "64");
-assert.strictEqual(def("dsMaxMb"), "8");
-assert.strictEqual(def("sysInterval"), "1.5");
+const DEFAULTS = {
+  trContext: "16", trEmbed: "32", trEpochs: "100", trLr: "0.01", trBatch: "16", trVocab: "512", trSeed: "1337",
+  genChars: "200", genTemp: "0.8", ggMax: "64", ftEpochs: "3", ftLr: "0.0001", ftBatch: "8", ftSeq: "64",
+  dsMaxMb: "8", sysInterval: "1.5",
+};
+for (const [id, v] of Object.entries(DEFAULTS)) assert.strictEqual(def(id), v, `#${id} default`);
+for (const id of ["trContext", "trEmbed", "trEpochs", "trLr", "trBatch", "trVocab"]) {
+  assert.ok(HELP[id].what.includes(`Default ${DEFAULTS[id]}`), `#${id}: the help states another default`);
+}
 
 console.log(`help.test.js: all assertions passed (${elements.length} elements, ${Object.keys(HELP).length} entries)`);

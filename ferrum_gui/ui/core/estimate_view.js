@@ -20,11 +20,7 @@
   }
   const words = (d) => (d.value ? `${d.value} ${d.unit}` : d.unit);
 
-  function formatDuration(sec) {
-    const d = duration(sec);
-    if (!d) return "unknown";
-    return d.value ? `about ${words(d)}` : d.unit;
-  }
+  const formatDuration = (sec) => { const d = duration(sec); return !d ? "unknown" : d.value ? `about ${words(d)}` : d.unit; };
 
   // "2 to 6 min" (same unit) or "50 s to 2 min".
   function formatRange(lo, hi) {
@@ -34,11 +30,7 @@
     return a.unit === b.unit ? `${a.value} to ${words(b)}` : `${words(a)} to ${words(b)}`;
   }
 
-  function formatMb(mb) {
-    if (!isNum(mb)) return "unknown";
-    if (mb >= 1024) return (mb / 1024).toFixed(1) + " GB";
-    return Math.round(mb) + " MB";
-  }
+  const formatMb = (mb) => (!isNum(mb) ? "unknown" : mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.round(mb) + " MB");
 
   function gpuText(g) {
     const mem = isNum(g.memoryMb) ? formatMb(g.memoryMb) + " memory" : "memory unknown";
@@ -73,9 +65,7 @@
     const out = [];
     const free = hw && isNum(hw.ramAvailableMb) ? formatMb(hw.ramAvailableMb) + " free RAM" : "free RAM unknown";
     const gpuNote = hw && Array.isArray(hw.gpus) && hw.gpus.length ? "GPU detected but not used by Ferrum" : "GPU not used";
-    if (est.kind === "instant") {
-      return [{ label: "Estimated time", text: "instant" }];
-    }
+    if (est.kind === "instant") return [{ label: "Estimated time", text: "instant" }];
     if (!isNum(est.seconds)) {
       const why = userNotes(est)[0] || "fill in the fields above first.";
       out.push({ label: "Estimated time", text: `cannot be estimated yet - ${why}`, tone: "warn" });
@@ -83,10 +73,7 @@
       const t = formatDuration(est.seconds);
       const range = formatRange(est.lowSeconds, est.highSeconds);
       const threads = isNum(est.threadsUsed) && est.threadsUsed > 0 ? ` on your ${plural(est.threadsUsed, "CPU thread")}` : "";
-      out.push({
-        label: "Estimated time",
-        text: `${t}${est.seconds < 1 ? "" : threads}${range && est.seconds >= 1 ? ` (likely ${range})` : ""}; ${free}; ${gpuNote}`,
-      });
+      out.push({ label: "Estimated time", text: `${t}${est.seconds < 1 ? "" : threads}${range && est.seconds >= 1 ? ` (likely ${range})` : ""}; ${free}; ${gpuNote}` });
     }
     if (isNum(est.peakRamMb)) {
       const have = isNum(est.ramAvailableMb) ? `you have ${formatMb(est.ramAvailableMb)} free` : "free RAM unknown";

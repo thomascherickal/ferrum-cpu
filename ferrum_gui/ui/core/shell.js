@@ -49,9 +49,6 @@
     const pickOpen = pickOne("open", { multiple: false, directory: false }, "open");
     const pickSave = pickOne("save", {}, "save");
     const pickDir = pickOne("open", { multiple: false, directory: true }, "dir");
-    bySel(".browse").forEach((b) => b.addEventListener("click", () => pickOpen(b.dataset.target)));
-    bySel(".browse-save").forEach((b) => b.addEventListener("click", () => pickSave(b.dataset.target)));
-    bySel(".browse-dir").forEach((b) => b.addEventListener("click", () => pickDir(b.dataset.target)));
     // "Add file/folder": append the picked paths as new lines of a list (the Prepare inputs).
     function pickAdd(targetId, directory) {
       return pick("open", { multiple: true, directory }, directory ? "dir" : "open", (picked) => {
@@ -61,8 +58,8 @@
         box.value = (box.value.trim() ? box.value.replace(/\n*$/, "\n") : "") + paths.join("\n");
       });
     }
-    bySel(".browse-add").forEach((b) => b.addEventListener("click", () => pickAdd(b.dataset.target, false)));
-    bySel(".browse-add-dir").forEach((b) => b.addEventListener("click", () => pickAdd(b.dataset.target, true)));
+    const BROWSE = { ".browse": pickOpen, ".browse-save": pickSave, ".browse-dir": pickDir, ".browse-add": (t) => pickAdd(t, false), ".browse-add-dir": (t) => pickAdd(t, true) };
+    for (const [sel, fn] of Object.entries(BROWSE)) bySel(sel).forEach((b) => b.addEventListener("click", () => fn(b.dataset.target)));
 
     // ── Job control: a Stop button per long job, shown while it runs ──
     const stopAsked = {}; // kind -> the user pressed Stop for the job running now
@@ -78,14 +75,9 @@
       $(btnId).classList.toggle("hidden", !on);
       $(btnId).disabled = false;
     }
-    wireStop("trCancel", "train");
-    wireStop("genCancel", "generate");
-    wireStop("ggCancel", "run");
-    wireStop("ftCancel", "finetune");
-    wireStop("exCancel", "export");
-    wireStop("dpCancel", "prepare");
-    wireStop("rxCancel", "runtime_export");
-    wireStop("tkCancel", "tokenize");
+    const STOPS = { trCancel: "train", genCancel: "generate", ggCancel: "run", ftCancel: "finetune", exCancel: "export",
+      dpCancel: "prepare", rxCancel: "runtime_export", tkCancel: "tokenize" };
+    for (const [btnId, kind] of Object.entries(STOPS)) wireStop(btnId, kind);
 
     // ── Terminal (bottom dock) ──
     const termOut = $("termOut");
@@ -94,8 +86,7 @@
       div.className = "line " + cls;
       div.textContent = text;
       termOut.appendChild(div);
-      // Keep last ~2000 lines.
-      while (termOut.childElementCount > 2000) termOut.removeChild(termOut.firstChild);
+      while (termOut.childElementCount > 2000) termOut.removeChild(termOut.firstChild); // keep the last ~2000 lines
       termOut.scrollTop = termOut.scrollHeight;
     }
     $("termClear").addEventListener("click", () => { termOut.textContent = ""; });
