@@ -1,0 +1,64 @@
+//! Seeded xorshift64* PRNG — deterministic, dependency-free.
+
+/// A seeded xorshift64* generator: the same seed gives the same sequence on every platform.
+pub struct Rng {
+    state: u64,
+}
+
+impl Rng {
+    /// A generator for `seed` (0 is remapped to a fixed non-zero state, which xorshift needs).
+    pub fn new(seed: u64) -> Self {
+        let actual_seed = if seed == 0 { 0x9E3779B97F4A7C15 } else { seed };
+        crate::vprintln!("[rng::Rng::new] seed={} (effective={})", seed, actual_seed);
+        Self { state: actual_seed }
+    }
+
+    /// The raw internal state — pair with [`Rng::from_state`] to checkpoint and
+    /// resume a generator exactly where it left off (T6).
+    pub fn state(&self) -> u64 {
+        self.state
+    }
+
+    /// Rebuild a generator from a raw [`Rng::state`] value (no zero-remapping —
+    /// the state already came from a live generator).
+    pub fn from_state(state: u64) -> Self {
+        Self { state }
+    }
+
+    /// The next 64 random bits.
+    pub fn next_u64(&mut self) -> u64 {
+        let mut x = self.state;
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        self.state = x;
+        x.wrapping_mul(0x2545F4914F6CDD1D)
+    }
+
+    /// A uniform value in `[0, 1)` (24 bits of precision).
+    pub fn next_f32(&mut self) -> f32 {
+        (self.next_u64() >> 40) as f32 / (1u64 << 24) as f32
+    }
+
+    /// Standard-normal sample via Box-Muller.
+    pub fn next_normal(&mut self) -> f32 {
+        let u1 = self.next_f32().max(1e-7);
+        let u2 = self.next_f32();
+        (-2.0 * u1.ln()).sqrt() * (std::f32::consts::TAU * u2).cos()
+    }
+
+    /// A uniformly random permutation of `0..n` via Fisher–Yates, so a training
+    /// epoch can visit every index exactly once (without replacement) instead of
+    /// sampling with replacement. Returns an empty vector for `n == 0`.
+    pub fn shuffled_indices(&mut self, n: usize) -> Vec<usize> {
+        let mut idx: Vec<usize> = (0..n).collect();
+        for i in (1..n).rev() {
+            let j = (self.next_u64() % (i as u64 + 1)) as usize;
+            idx.swap(i, j);
+        }
+        idx
+    }
+}
+
+#[cfg(test)]
+mod tests;

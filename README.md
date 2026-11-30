@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Commit: `5384334 (2026-11-30)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Commit: `ecbe98e (2026-11-30)`_
 
 ### Repository & Codebase Overview
 
@@ -338,8 +338,8 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **89,361** lines (110,644 total across 410 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **68,200** pure code lines | 278 Rust files (80,621 total physical lines) |
+| **Total Tracked Code Lines** | **89,369** lines (110,662 total across 431 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **68,180** pure code lines | 297 Rust files (80,601 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -352,29 +352,29 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Com
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 278 | 65,853 | 9,740 | 5,028 | 80,621 | 73.7% |
-| **Markdown (.md)** | 32 | 12,276 | 1,454 | 3,101 | 16,831 | 13.7% |
+| **Rust (.rs)** | 297 | 65,833 | 9,740 | 5,028 | 80,601 | 73.7% |
+| **Markdown (.md)** | 33 | 12,299 | 1,459 | 3,106 | 16,864 | 13.8% |
 | **JavaScript (.js)** | 55 | 7,348 | 701 | 548 | 8,597 | 8.2% |
 | **Python (.py)** | 11 | 1,056 | 25 | 212 | 1,293 | 1.2% |
 | **HTML (.html)** | 2 | 807 | 0 | 34 | 841 | 0.9% |
 | **Shell (.sh)** | 9 | 593 | 126 | 107 | 826 | 0.7% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
-| **JSON (.json)** | 7 | 460 | 0 | 0 | 460 | 0.5% |
+| **JSON (.json)** | 8 | 465 | 0 | 0 | 465 | 0.5% |
 | **TOML (.toml)** | 9 | 230 | 42 | 46 | 318 | 0.3% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **410** | **89,361** | **12,167** | **9,116** | **110,644** | **100.0%** |
+| **Total Repository** | **431** | **89,369** | **12,172** | **9,121** | **110,662** | **100.0%** |
 
 ### Rust Crate Breakdown
 
 | Crate Name | Purpose / Role | Files | Code Lines | Comments | Blank Lines | Total Lines | Unsafe Blocks |
 |---|---|---|---|---|---|---|---|
-| **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE | 118 | 32,398 | 4,493 | 2,492 | 39,383 | **0** (`forbid`) |
-| **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, finetune | 57 | 13,154 | 847 | 899 | 14,900 | **0** (`forbid`) |
-| **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`) | 21 | 4,478 | 337 | 339 | 5,154 | **0** (`forbid`) |
+| **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE | 129 | 32,387 | 4,493 | 2,492 | 39,372 | **0** (`forbid`) |
+| **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, finetune | 64 | 13,146 | 847 | 899 | 14,892 | **0** (`forbid`) |
+| **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`) | 22 | 4,477 | 337 | 339 | 5,153 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker | 5 | 1,169 | 184 | 122 | 1,475 | **0** (`forbid`) |
 | **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 49 | 12,603 | 1,176 | 847 | 14,626 | **0** (`forbid`) |
 | **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 28 | 4,398 | 356 | 329 | 5,083 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **278** | **68,200** | **7,393** | **5,028** | **80,621** | **0** |
+| **Total Rust** | **Workspace & GUI** | **297** | **68,180** | **7,393** | **5,028** | **80,601** | **0** |
 
 ### Test Coverage & Verification
 
