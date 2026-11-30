@@ -11,18 +11,24 @@ fn root() -> PathBuf {
         .to_path_buf()
 }
 
+/// A module's source: `x.rs`, or, once split, every file of `x/` except its tests.
 fn read(rel: &str) -> String {
-    std::fs::read_to_string(root().join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+    match std::fs::read_to_string(root().join(rel)) {
+        Ok(text) => text,
+        Err(_) => read_tree(rel.trim_end_matches(".rs"), true),
+    }
 }
 
 /// The text of every `.rs` file under `rel` (one file, or a directory searched recursively, so a
 /// test split into `x/main.rs` + parts still counts), sorted and joined.
-fn read_tree(rel: &str) -> String {
+fn read_tree(rel: &str, skip_tests: bool) -> String {
     let (mut files, mut stack) = (Vec::new(), vec![root().join(rel)]);
     while let Some(p) = stack.pop() {
         if p.is_dir() {
             stack.extend(std::fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
-        } else if p.extension().is_some_and(|x| x == "rs") {
+        } else if p.extension().is_some_and(|x| x == "rs")
+            && !(skip_tests && p.to_string_lossy().contains("test"))
+        {
             files.push(p);
         }
     }
@@ -37,7 +43,7 @@ fn read_tree(rel: &str) -> String {
 
 /// The text of every test under `slm_cli/tests/`.
 fn cli_tests() -> String {
-    read_tree("slm_cli/tests")
+    read_tree("slm_cli/tests", false)
 }
 
 /// The first double-quoted string of `line`, if any.
@@ -72,7 +78,7 @@ fn invokes(tests: &str, name: &str) -> bool {
 /// The paths of the `.route("…"` calls in `slm_server/src/http.rs` outside its test module.
 fn routes() -> Vec<String> {
     let src = read("slm_server/src/http.rs");
-    let code = src.split("#[cfg(test)]").next().unwrap();
+    let code = src.split("#[cfg(test)]\nmod tests {").next().unwrap();
     code.split(".route(")
         .skip(1)
         .map(str::trim_start)

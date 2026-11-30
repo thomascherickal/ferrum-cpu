@@ -37,7 +37,7 @@ fn every_subcommand_has_a_binary_test() {
 fn every_route_has_an_http_e2e_test() {
     let paths = routes();
     assert_eq!(paths.len(), 5, "http.rs routes: {paths:?}");
-    let e2e = read_tree("slm_server/tests/tiny_http_e2e");
+    let e2e = read_tree("slm_server/tests/tiny_http_e2e", false);
     for path in &paths {
         assert!(
             e2e.contains(&format!("\"{path}\"")),
