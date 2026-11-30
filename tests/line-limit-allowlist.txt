@@ -68,7 +68,6 @@
 176 ferrum_core/src/slm/config.rs
 208 ferrum_core/src/slm/corpus.rs
 1055 ferrum_core/src/slm/generate.rs
-115 ferrum_core/src/slm/metrics_log.rs
 236 ferrum_core/src/slm/mod.rs
 386 ferrum_core/src/slm/persist.rs
 423 ferrum_core/src/slm/sampling.rs
@@ -102,7 +101,6 @@
 288 ferrum_core/src/train_transformer/limits.rs
 299 ferrum_core/src/train_transformer/mod.rs
 364 ferrum_core/src/train_transformer/optimizer.rs
-111 ferrum_core/src/train_transformer/param.rs
 203 ferrum_core/src/train_transformer/qat.rs
 142 ferrum_core/src/train_transformer/source.rs
 121 ferrum_core/src/train_transformer/step_metrics.rs
@@ -179,7 +177,6 @@
 420 slm_cli/src/finetune.rs
 273 slm_cli/src/generate.rs
 186 slm_cli/src/info.rs
-107 slm_cli/src/interrupt.rs
 346 slm_cli/src/main.rs
 155 slm_cli/src/memory.rs
 162 slm_cli/src/outputs.rs
@@ -188,7 +185,6 @@
 151 slm_cli/src/prepare/split.rs
 336 slm_cli/src/prepare/tests.rs
 146 slm_cli/src/preset.rs
-101 slm_cli/src/resume.rs
 297 slm_cli/src/run_gguf.rs
 398 slm_cli/src/runtime_export/find.rs
 472 slm_cli/src/runtime_export/lmstudio.rs
@@ -196,16 +192,13 @@
 357 slm_cli/src/runtime_export/ollama.rs
 188 slm_cli/src/stop.rs
 135 slm_cli/src/token_corpus.rs
-104 slm_cli/src/token_train.rs
 392 slm_cli/src/tokenize.rs
 610 slm_cli/src/train.rs
 235 slm_cli/src/usage.rs
-115 slm_cli/src/util.rs
 247 slm_cli/src/validate.rs
 473 slm_cli/tests/cli_modules.rs
 473 slm_cli/tests/cli_strict.rs
 251 slm_cli/tests/common/mod.rs
-101 slm_cli/tests/determinism.rs
 295 slm_cli/tests/export_cli.rs
 214 slm_cli/tests/gap_cli.rs
 406 slm_cli/tests/generate_cli.rs
@@ -227,7 +220,6 @@
 215 slm_server/src/load.rs
 242 slm_server/src/model_thread.rs
 221 slm_server/src/serve.rs
-107 slm_server/src/test_util.rs
 524 slm_server/tests/api.rs
 146 slm_server/tests/common/llama.rs
 153 slm_server/tests/common/mod.rs
@@ -249,7 +241,6 @@
 147 tests/tests/test_gguf_export.rs
 276 tests/tests/test_gguf_llm.rs
 430 tests/tests/test_hostile_inputs.rs
-102 tests/tests/test_llama_score.rs
 325 tests/tests/test_no_unsafe.rs
 470 tests/tests/test_qat_cache.rs
 443 tests/tests/test_runtime_compat.rs

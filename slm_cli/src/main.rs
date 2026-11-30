@@ -90,7 +90,7 @@ mod util;
 mod validate;
 
 /// The integration tests' synthetic tiny-llama GGUF builder, reused as the stub model of the
-/// subcommand modules' unit tests (as `slm_server/src/test_util.rs` does).
+/// subcommand modules' unit tests (as `slm_server/src/test_util/mod.rs` does).
 #[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod test_fixtures;

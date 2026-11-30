@@ -34,30 +34,12 @@ fn cli_outputs_identical_across_thread_counts() {
     for threads in ["1", "4"] {
         let m = dir.join(format!("m{threads}.gguf"));
         let ms = m.to_str().unwrap();
-        run(
-            threads,
-            &[
-                "train",
-                c,
-                ms,
-                "--context",
-                "32",
-                "--embed",
-                "32",
-                "--heads",
-                "4",
-                "--blocks",
-                "2",
-                "--hidden",
-                "128",
-                "--epochs",
-                "2",
-                "--vocab",
-                "300",
-                "--threads",
-                "1",
-            ],
-        );
+        let flags = "--context 32 --embed 32 --heads 4 --blocks 2 --hidden 128 --epochs 2 --vocab 300 --threads 1";
+        let args: Vec<&str> = ["train", c, ms]
+            .into_iter()
+            .chain(flags.split(' '))
+            .collect();
+        run(threads, &args);
         models.push(std::fs::read(&m).unwrap());
     }
     assert!(
