@@ -133,7 +133,6 @@
 101 ferrum_gui/ui/core/app.js
 180 ferrum_gui/ui/core/common.js
 115 ferrum_gui/ui/core/estimate_view.js
-1362 ferrum_gui/ui/core/help.js
 182 ferrum_gui/ui/core/live.js
 130 ferrum_gui/ui/core/mode.js
 144 ferrum_gui/ui/core/settings.js

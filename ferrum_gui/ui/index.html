@@ -24,7 +24,7 @@
       <span data-tip="Total CPU load of the whole machine in percent, counting every program, not only Ferrum. It is refreshed by the system monitor, every 1.5 seconds by default, and freezes when monitoring is switched off on the System tab." class="mini">CPU <b id="miniCpu">–</b></span>
       <span data-tip="Share of this machine's memory in use, in percent, counting every program. Training, fine-tuning and serving a model raise it. It is refreshed by the system monitor and freezes when monitoring is switched off on the System tab." class="mini">MEM <b id="miniMem">–</b></span>
       <span data-tip="Number of worker threads Ferrum's matrix kernels use, taken from the FERRUM_NUM_THREADS environment variable or, when that is not set, the detected core count. Generation and evaluation give identical results at any thread count; only speed changes." class="mini">THREADS <b id="miniThreads">–</b></span>
-      <button id="themeSwitch" type="button" class="linkbtn" onclick="(function(b){var l=document.documentElement.getAttribute('data-theme')!=='light';if(l){document.documentElement.setAttribute('data-theme','light');b.textContent='Dark Mode';}else{document.documentElement.removeAttribute('data-theme');b.textContent='Light Mode';}})(this)">Light Mode</button>
+      <button id="themeSwitch" type="button" class="linkbtn">Light Mode</button>
       <button id="resetSettings" class="linkbtn">Reset settings</button>
       <span data-tip="Backend connection. A filled green dot means the window talks to the Ferrum backend and every job works; a hollow red ring means the page runs outside the Tauri app, so training, the shell and the system monitor are unavailable." class="conn" id="connDot" role="img" aria-label="Backend not connected">○</span>
     </div>
@@ -764,6 +764,22 @@
   <div data-tip="Short notices appear here: a green edge for success, a red edge for errors, orange otherwise. A notice disappears after 5 seconds and an error after 15, and screen readers announce them. Most errors also stay beside their form." id="toasts" aria-live="polite" aria-atomic="false"></div>
   <script src="core/escape.js"></script>
   <script src="core/stream.js"></script>
+  <script src="core/help_kit.js"></script>
+  <script src="core/help_p01.js"></script>
+  <script src="core/help_p02.js"></script>
+  <script src="core/help_p03.js"></script>
+  <script src="core/help_p04.js"></script>
+  <script src="core/help_p05.js"></script>
+  <script src="core/help_p06.js"></script>
+  <script src="core/help_p07.js"></script>
+  <script src="core/help_p08.js"></script>
+  <script src="core/help_p09.js"></script>
+  <script src="core/help_p10.js"></script>
+  <script src="core/help_p11.js"></script>
+  <script src="core/help_p12.js"></script>
+  <script src="core/help_p13.js"></script>
+  <script src="core/help_p14.js"></script>
+  <script src="core/help_p15.js"></script>
   <script src="core/help.js"></script>
   <script src="core/tooltip.js"></script>
   <script src="core/estimate_view.js"></script>
@@ -789,6 +805,7 @@
   <script src="tabs/export_tab.js"></script>
   <script src="tabs/serve_tab.js"></script>
   <script src="tabs/system_tab.js"></script>
+  <script src="core/theme.js"></script>
   <script src="core/app.js"></script>
 </body>
 </html>
