@@ -8,7 +8,6 @@
 184 ferrum_core/src/gguf_write/test_support.rs
 551 ferrum_core/src/layer/transformer/mod.rs
 238 ferrum_core/src/llm_train/finetune/mod.rs
-396 ferrum_core/src/loader/decode/tests.rs
 288 ferrum_core/src/loss.rs
 400 ferrum_core/src/meta/mod.rs
 445 ferrum_core/src/slm/stream/mod.rs
