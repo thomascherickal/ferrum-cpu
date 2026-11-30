@@ -27,7 +27,7 @@ path = "tests/test_qat_cache/main.rs"
 
 [[test]]
 name = "test_gguf_llm"
-path = "tests/test_gguf_llm.rs"
+path = "tests/test_gguf_llm/main.rs"
 
 [[test]]
 name = "test_gguf_finetune"
@@ -35,7 +35,7 @@ path = "tests/test_gguf_finetune.rs"
 
 [[test]]
 name = "test_no_unsafe"
-path = "tests/test_no_unsafe.rs"
+path = "tests/test_no_unsafe/main.rs"
 
 [dependencies]
 ferrum_core = { path = "../ferrum_core" }
@@ -54,11 +54,11 @@ path = "tests/gap_eos/main.rs"
 
 [[test]]
 name = "test_runtime_compat"
-path = "tests/test_runtime_compat.rs"
+path = "tests/test_runtime_compat/main.rs"
 
 [[test]]
 name = "test_hostile_inputs"
-path = "tests/test_hostile_inputs.rs"
+path = "tests/test_hostile_inputs/main.rs"
 
 [[test]]
 name = "test_dvc_pin"
@@ -66,7 +66,7 @@ path = "tests/test_dvc_pin.rs"
 
 [[test]]
 name = "test_tiny_library"
-path = "tests/test_tiny_library.rs"
+path = "tests/test_tiny_library/main.rs"
 
 [[test]]
 name = "test_bench_script"
@@ -78,7 +78,7 @@ path = "tests/test_cli_matrix/main.rs"
 
 [[test]]
 name = "test_token_training"
-path = "tests/test_token_training.rs"
+path = "tests/test_token_training/main.rs"
 
 [[test]]
 name = "test_coverage_script"
