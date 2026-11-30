@@ -22,7 +22,7 @@ Project-wide rules and automation standards for all coding agents and contributo
 
 ## 2. Code Quality, Modularity & Optimization
 
-- **File Size Limit**: No source code or test file may exceed **200 lines**. Split larger files into smaller, coherent modules.
+- **File Size Limit**: No source code or test file may exceed **100 lines** (does not apply to non-code files such as markup, JSON, Markdown, or other data/config files). Split larger files into smaller, coherent modules.
 - **Design Principles**: Strictly enforce **DRY** (Don't Repeat Yourself) and **SOLID** principles.
 - **Duplicate Code Detection**: Continuously scan for and eliminate duplicate code.
 - **Per-Commit Code Optimization**: On every commit, review and optimize the code to check whether it can run faster and remove any unnecessary, redundant, or dead blocks of code.
@@ -35,15 +35,17 @@ Project-wide rules and automation standards for all coding agents and contributo
 
 ## 4. Documentation & Project Files
 
-Every project must include and keep up to date (after every push):
+Every project must include and keep up to date (after every commit):
 
 - `readme.md` (both full documentation and a quick-start guide)
 - `next-steps.md` (reusable post-commit/push checklist)
-- `metrics.md` (project health, coverage, performance, and quality metrics)
+- `metrics.md` (project health, coverage, performance, quality metrics, and a tabular line-count report grouped by languages, formats, and test suites, with group totals and the total number of lines in the project)
 - `test-time-report.md` (live timing report tracking how long all tests take to run)
 - `system-profile.md` (CPU and GPU profiling results and resource-usage trends)
 
 > **Naming Convention**: Name all Markdown files in lowercase `kebab-case` (e.g., `readme.md`, `next-steps.md`, `metrics.md`, `test-time-report.md`, `system-profile.md`), keeping uppercase only where strictly required by external tools (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `SKILL.md`).
+
+- **Mermaid Diagrams**: Every documentation page must include **1 useful colored Mermaid diagram** (without text overflowing) for every **200 words**.
 
 ## 5. Licensing
 
@@ -52,7 +54,7 @@ Every project must include and keep up to date (after every push):
 
 ## 6. Automation
 
-- Automate all of the above—testing across all applicable categories, 100% coverage verification, 30-minute test-suite runtime enforcement, live `test-time-report.md` updates, 200-line file-length checks, duplicate-code detection, per-commit optimization checks, linting/formatting, CPU/GPU profiling (`system-profile.md`), commit gates, and documentation/metrics updates—via Git hooks and CI/CD pipelines.
+- Automate all of the above—testing across all applicable categories, 100% coverage verification, 30-minute test-suite runtime enforcement, live `test-time-report.md` updates, 100-line file-length checks (source code and test files only), documentation Mermaid diagram checks (1 colored, non-overflowing diagram per 200 words), duplicate-code detection, per-commit optimization checks, linting/formatting, CPU/GPU profiling (`system-profile.md`), commit gates, and documentation/metrics updates—via Git hooks and CI/CD pipelines.
 
 ## 7. Post-Commit / Post-Push Checklist (`next-steps.md`)
 
@@ -61,12 +63,12 @@ Run the following steps after each commit/push:
 1. Verify all functional, edge-case, regression, and applicable expanded tests (unit, integration, smoke, E2E, performance/load, security) pass.
 2. Confirm 100% code coverage with zero regressions.
 3. Verify the complete test suite runs in under 30 minutes and update `test-time-report.md` with live timings.
-4. Verify no code or test file exceeds 200 lines.
+4. Verify no source code or test file exceeds 100 lines (non-code files such as markup, JSON, and Markdown are excluded) and that documentation pages include 1 useful colored Mermaid diagram without text overflowing every 200 words.
 5. Run duplicate-code detection, review for per-commit performance optimizations, and remove any unnecessary or dead code blocks.
 6. Run language-specific linters, formatters, and static analysis checks (DRY/SOLID compliance).
 7. Profile CPU and GPU usage, verify no resource overload or performance regressions, and update `system-profile.md`.
 8. Confirm the commit/CI gate passed cleanly.
-9. Update `metrics.md` with the latest test, coverage, and performance metrics.
+9. Update `metrics.md` with the latest test, coverage, performance metrics, and the tabular line-count report (grouped by languages, formats, and test suites, with group totals and total project lines).
 10. Update `readme.md` (full docs and quick-start) to reflect any changes.
 11. Review and update `next-steps.md` with any follow-up actions for the next iteration.
 12. After all that is done, commit or push the changes to the repository.
@@ -130,7 +132,7 @@ skills. When the user states a new rule, add it here.
    counts, known issues, roadmap, section 7) in the feature's commit. Only the
    docs listed under Conventions exist (plus `docs/COVERAGE-RESULTS.md`, rule
    10, the tutorials of rule 14, and reports the user asks for by name:
-   `docs/FERRUM-CAPABILITIES.md`, `docs/GAP-REPORT.md`, `docs/AUDIT-REPORT.md`
+   `docs/FERRUM-CAPABILITIES.md`, `docs/GAP-REPORT.md`, `docs/AUDIT-REPORT.md`, `docs/gpt2-vs-llama-qwen.md`
    (asked for on 2026-11-05)); add no others.
 10. **Coverage is measured by CI on every push; no local runs.** The CI
     `coverage` job runs on every push as the gate (user decision, 2026-11-04:
@@ -301,7 +303,7 @@ Do not break these; they are the product's selling points.
 | `dvc.yaml`, `params.yaml`, `dvc.lock`, `.dvc/` | fetch → prepare → train → eval (the `lighteval` stage is opt-in in `eval/lighteval/dvc.yaml`) |
 | `scripts/` | `fetch.sh`, `bench_slm.sh`, `build_wasm.sh`, `verify_runtimes.sh`, `coverage.sh` (local line coverage, only when the user asks, rule 10), `statusline.sh` and `handoff_check.sh` (the rule 17 trigger) |
 | `tests/` | Cross-crate integration/regression tests (`tests/tests/*.rs`), incl. `test_context_scripts.rs` (the rule 17 scripts), `test_runtime_compat.rs` and `test_tiny_library.rs` (tiny-model library end to end) `test_bench_script.rs` (`scripts/bench_slm.sh` path handling) and `test_cli_matrix.rs` (every subcommand has a binary test, every server route an HTTP e2e test) |
-| `docs/` | `FERRUM-CAPABILITIES.md` (capability estimates by RAM tier and processor), `GAP-REPORT.md` (functionality gaps and the front-end parity matrix), `RESUME-CANCEL-AND-PREPARE.md` (tutorial: exact resume, corpus identity, cancel, the prepare commit marker), `SERVING-IMPORTED-MODELS.md` (tutorial: serving an imported Llama/Qwen GGUF with `ferrum-serve`), `SLM-EDGE-USE-CASES.md` (a standalone article on what small language models do on edge devices; it makes no claims about Ferrum), `AUDIT-REPORT.md` (the 2026-11-05 audit: method, findings, what passed and what was not run), `GUI-TOOLTIPS.md` (the GUI tooltip texts and their guard), `COVERAGE-RESULTS.md` (the record of past local coverage runs), plus the agent-skill config in `docs/agents/` and the plans/specs in `docs/superpowers/` |
+| `docs/` | `FERRUM-CAPABILITIES.md` (capability estimates by RAM tier and processor), `gpt2-vs-llama-qwen.md` (GPT-2 vs Llama vs Qwen comparison tables and the case for GPT-2 on CPU and GPU), `GAP-REPORT.md` (functionality gaps and the front-end parity matrix), `RESUME-CANCEL-AND-PREPARE.md` (tutorial: exact resume, corpus identity, cancel, the prepare commit marker), `SERVING-IMPORTED-MODELS.md` (tutorial: serving an imported Llama/Qwen GGUF with `ferrum-serve`), `SLM-EDGE-USE-CASES.md` (a standalone article on what small language models do on edge devices; it makes no claims about Ferrum), `AUDIT-REPORT.md` (the 2026-11-05 audit: method, findings, what passed and what was not run), `GUI-TOOLTIPS.md` (the GUI tooltip texts and their guard), `COVERAGE-RESULTS.md` (the record of past local coverage runs), plus the agent-skill config in `docs/agents/` and the plans/specs in `docs/superpowers/` |
 | `ferrum_gui/` | Tauri app "Ferrum SLM Studio" — **excluded from the workspace**. `src/` is grouped by concern: `commands/` (the Tauri commands per tab), `sizing/` (hardware, estimates, pre-flight, Capable), `data/` (datasets, prepare, tokenize), `serving/` (serve, runtime_export), `infra/` (error, http, jobs, paths, progress); dependencies point `commands` -> `sizing`/`data`/`serving` -> `infra`, and code names the group (`crate::infra::error`); `lib.rs` re-exports only the public `estimate`, `estimate_cmd` and `hardware` as `ferrum_gui_lib::x`; `ui/` holds `index.html`, `styles.css`, `logo.png` and the folders `core/`, `tabs/`, `tests/` (see Commands); `src/serving/serve.rs` runs the `slm_server` library in-process for the Serve tab; `docs/assets/logo.png` is the source of every bundle icon (`cargo tauri icon docs/assets/logo.png -o <dir>`; `icons/icon.svg` was removed 2026-11-07; `ui/favicon.ico` and `docs/assets/favicon.png` are the favicon); `.github/workflows/release.yml` builds the Linux AppImage and deb (tags `v*` and `workflow_dispatch`, draft release on a tag) |
 
 This repo's directory is `ferrum-cpu` inside the workspace folder `ferrum`
