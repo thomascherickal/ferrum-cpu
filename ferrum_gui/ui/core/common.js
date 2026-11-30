@@ -172,9 +172,6 @@
   }
 
   const api = { create, fmtBytes, fmtParams, drawLoss, setBar, ERR_TIPS };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumCommon = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumCommon = api;
 })(typeof window !== "undefined" ? window : globalThis);

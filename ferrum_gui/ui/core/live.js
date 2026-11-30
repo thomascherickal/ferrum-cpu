@@ -174,9 +174,6 @@
   }
 
   const api = { create, PARAMS, DEBOUNCE_MS, HARDWARE_MS };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumLive = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumLive = api;
 })(typeof window !== "undefined" ? window : globalThis);

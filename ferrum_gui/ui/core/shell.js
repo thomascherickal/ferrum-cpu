@@ -104,9 +104,6 @@
   }
 
   const api = { create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumShell = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumShell = api;
 })(typeof window !== "undefined" ? window : globalThis);

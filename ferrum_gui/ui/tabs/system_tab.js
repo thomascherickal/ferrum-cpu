@@ -48,9 +48,6 @@
   }
 
   const api = { create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumSystemTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumSystemTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

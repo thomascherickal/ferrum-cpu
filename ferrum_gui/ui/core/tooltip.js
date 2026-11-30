@@ -216,9 +216,6 @@
   }
 
   const api = { placeTooltip, contentFromHelp, contentFromTip, plainText, wordCount, createTooltips, HOVER_MS, MIN_WORDS };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumTooltip = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumTooltip = api;
 })(typeof window !== "undefined" ? window : globalThis);

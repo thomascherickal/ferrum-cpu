@@ -66,9 +66,6 @@
   }
 
   const api = { create, readParams, resultText };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumTokenizeTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumTokenizeTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

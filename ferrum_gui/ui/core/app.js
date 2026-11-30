@@ -73,6 +73,7 @@ async function wireEvents() {
 function setConn(on, text) {
   const dot = $("connDot");
   dot.textContent = on ? "●" : "○";
+  dot.classList.toggle("ok", on);
   dot.setAttribute("aria-label", text);
 }
 
@@ -86,12 +87,10 @@ function setConn(on, text) {
   live.start();
   if (!hasTauri) {
     $("webBanner").classList.remove("hidden");
-    $("connDot").classList.remove("ok");
     setConn(false, "Backend not connected (running outside Tauri)");
     shell.termLine("Ferrum SLM Studio — backend unavailable (open via `cargo tauri dev`).", "sys");
     return;
   }
-  $("connDot").classList.add("ok");
   setConn(true, "Backend connected");
   await wireEvents();
   systemTab.restart();

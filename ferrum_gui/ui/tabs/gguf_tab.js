@@ -94,9 +94,6 @@
   }
 
   const api = { create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumGgufTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumGgufTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

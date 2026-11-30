@@ -77,9 +77,6 @@
   }
 
   const api = { create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumFinetuneTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumFinetuneTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

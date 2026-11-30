@@ -53,9 +53,6 @@
   }
 
   const api = { create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumGenerateTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumGenerateTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

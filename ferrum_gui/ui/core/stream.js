@@ -16,9 +16,6 @@
   }
 
   const api = { streamContinuation };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.streamContinuation = streamContinuation;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.streamContinuation = streamContinuation;
 })(typeof window !== "undefined" ? window : globalThis);

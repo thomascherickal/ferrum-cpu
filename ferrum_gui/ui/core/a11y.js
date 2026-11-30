@@ -45,9 +45,6 @@
   }
 
   const api = { nextTabIndex, openDialog };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumA11y = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumA11y = api;
 })(typeof window !== "undefined" ? window : globalThis);

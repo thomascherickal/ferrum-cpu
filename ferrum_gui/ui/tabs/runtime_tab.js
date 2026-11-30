@@ -93,9 +93,6 @@
   }
 
   const api = { create, readParams, previewText, runText };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumRuntimeTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumRuntimeTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

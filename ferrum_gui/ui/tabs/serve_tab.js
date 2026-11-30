@@ -151,9 +151,6 @@
   }
 
   const api = { create, curlFor, newToken, MAX_LOG_LINES };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumServeTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumServeTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -41,9 +41,6 @@
   const parts = [];
   const add = (entries) => parts.push(entries);
   const api = { KINDS, browse, tab, add, parts };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumHelpKit = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumHelpKit = api;
 })(typeof window !== "undefined" ? window : globalThis);

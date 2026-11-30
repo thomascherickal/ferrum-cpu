@@ -202,9 +202,6 @@
   }
 
   const api = { create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumDatasetsTab = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumDatasetsTab = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -121,10 +121,7 @@
   }
 
   const api = { MODE_KEY, DEFAULT_MODE, VALID_MODES, PRESETS, normalizeMode, applyPreset, create };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumMode = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumMode = api;
 })(typeof window !== "undefined" ? window : globalThis);
 

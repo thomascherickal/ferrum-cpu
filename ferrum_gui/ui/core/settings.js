@@ -136,9 +136,6 @@
   }
 
   const api = { create, parse, dirOf, isNever, savedFields, KEY, VERSION };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumSettings = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumSettings = api;
 })(typeof window !== "undefined" ? window : globalThis);

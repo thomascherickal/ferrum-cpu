@@ -34,7 +34,6 @@
 435 ferrum_gui/src/serving/serve/tests.rs
 909 ferrum_gui/src/sizing/estimate.rs
 308 ferrum_gui/src/test_support.rs
-101 ferrum_gui/ui/core/app.js
 180 ferrum_gui/ui/core/common.js
 115 ferrum_gui/ui/core/estimate_view.js
 182 ferrum_gui/ui/core/live.js
@@ -43,9 +42,7 @@
 112 ferrum_gui/ui/core/shell.js
 224 ferrum_gui/ui/core/tooltip.js
 210 ferrum_gui/ui/tabs/datasets_tab.js
-102 ferrum_gui/ui/tabs/gguf_tab.js
 113 ferrum_gui/ui/tabs/prepare_tab.js
-101 ferrum_gui/ui/tabs/runtime_tab.js
 159 ferrum_gui/ui/tabs/serve_tab.js
 185 ferrum_gui/ui/tabs/train_tab.js
 164 ferrum_gui/ui/tests/a11y.test.js

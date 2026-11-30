@@ -62,9 +62,6 @@
   }
 
   const api = { create, crossedBounds };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumGgufBudget = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumGgufBudget = api;
 })(typeof window !== "undefined" ? window : globalThis);

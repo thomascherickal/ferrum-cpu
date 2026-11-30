@@ -107,9 +107,6 @@
   }
 
   const api = { duration, formatDuration, formatRange, formatMb, hardwareLine, userNotes, estimateSections };
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = api;
-  } else {
-    global.FerrumEstimateView = api;
-  }
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else global.FerrumEstimateView = api;
 })(typeof window !== "undefined" ? window : globalThis);
