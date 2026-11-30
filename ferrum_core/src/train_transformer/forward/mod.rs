@@ -4,7 +4,7 @@ use crate::ops;
 use crate::rng::Rng;
 use crate::tensor::Tensor;
 use crate::train_transformer::block::BlockCache;
-use crate::train_transformer::kernels::{attn_fwd, linear_fwd, ln_fwd};
+use crate::train_transformer::kernels::ln_fwd;
 use crate::train_transformer::TransformerNet;
 
 /// Opaque record of one forward pass, consumed by `backward`.
@@ -16,6 +16,9 @@ pub struct FwdCache {
     pub(super) inv_std_f: Vec<f32>,
     pub(super) norm_f: Tensor, // input to the LM head
 }
+
+mod block;
+mod embed;
 
 impl TransformerNet {
     /// Forward pass over `tokens` (length must be a multiple of `context_len`;
@@ -47,80 +50,15 @@ impl TransformerNet {
             )));
         }
         let batch = tokens.len() / t;
-        let m = tokens.len();
-        let c = self.embed_dim;
         let dropout = dropout.clamp(0.0, 0.95);
         let mut drng = Rng::from_state(seed | 1); // local mask generator
 
-        // Embedding: token + positional lookup.
-        let mut x = vec![0.0f32; m * c];
-        for (r, &tok) in tokens.iter().enumerate() {
-            if tok >= self.vocab_size {
-                return Err(InferError::DimMismatch(format!(
-                    "token {tok} out of range for vocab {}",
-                    self.vocab_size
-                )));
-            }
-            let tb = tok * c;
-            let pb = (r % t) * c;
-            let xb = r * c;
-            for d in 0..c {
-                x[xb + d] = self.tok_emb.data.data[tb + d] + self.pos_emb.data.data[pb + d];
-            }
-        }
-        let mut cur = Tensor::matrix(m, c, x)?;
-
+        let mut cur = self.embed(tokens)?;
         let mut block_caches = Vec::with_capacity(self.blocks.len());
         for blk in &self.blocks {
-            let x_in = cur;
-            let (norm1, xhat1, inv_std1) = ln_fwd(&x_in, &blk.ln1_g.data, &blk.ln1_b.data)?;
-            let q = linear_fwd(&norm1, &blk.q_w.data, &blk.q_b.data)?;
-            let k = linear_fwd(&norm1, &blk.k_w.data, &blk.k_b.data)?;
-            let v = linear_fwd(&norm1, &blk.v_w.data, &blk.v_b.data)?;
-            let (concat, probs) = attn_fwd(&q, &k, &v, batch, t, self.num_heads)?;
-            let proj = linear_fwd(&concat, &blk.o_w.data, &blk.o_b.data)?;
-            let x_attn = ops::add(&x_in, &proj)?;
-            let (norm2, xhat2, inv_std2) = ln_fwd(&x_attn, &blk.ln2_g.data, &blk.ln2_b.data)?;
-            let h_pre = linear_fwd(&norm2, &blk.f1_w.data, &blk.f1_b.data)?;
-            let h_act = h_pre.map(crate::activation::gelu);
-            // Inverted FFN dropout: zero each hidden unit with prob `dropout`,
-            // scale survivors by 1/(1-dropout) so the expectation is unchanged
-            // and inference needs no rescaling.
-            let (h_ffn, ffn_dropout) = if dropout > 0.0 {
-                let scale = 1.0 / (1.0 - dropout);
-                let mask: Vec<f32> = (0..h_act.data.len())
-                    .map(|_| {
-                        if drng.next_f32() < dropout {
-                            0.0
-                        } else {
-                            scale
-                        }
-                    })
-                    .collect();
-                let dropped: Vec<f32> =
-                    h_act.data.iter().zip(&mask).map(|(&h, &m)| h * m).collect();
-                (Tensor::new(h_act.shape.clone(), dropped)?, Some(mask))
-            } else {
-                (h_act, None)
-            };
-            let ff2 = linear_fwd(&h_ffn, &blk.f2_w.data, &blk.f2_b.data)?;
-            cur = ops::add(&x_attn, &ff2)?;
-            block_caches.push(BlockCache {
-                xhat1,
-                inv_std1,
-                norm1,
-                q,
-                k,
-                v,
-                probs,
-                concat,
-                xhat2,
-                inv_std2,
-                norm2,
-                h_pre,
-                h_act: h_ffn,
-                ffn_dropout,
-            });
+            let (out, cache) = self.block_fwd(blk, cur, (batch, t), dropout, &mut drng)?;
+            cur = out;
+            block_caches.push(cache);
         }
 
         let (norm_f, xhat_f, inv_std_f) = ln_fwd(&cur, &self.lnf_g.data, &self.lnf_b.data)?;

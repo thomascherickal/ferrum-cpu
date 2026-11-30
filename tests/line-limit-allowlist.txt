@@ -17,8 +17,6 @@
 325 ferrum_core/src/slm/training_loop/mod.rs
 664 ferrum_core/src/slm/training_loop/tests.rs
 249 ferrum_core/src/tokenizer/train/mod.rs
-165 ferrum_core/src/train_transformer/backward/mod.rs
-145 ferrum_core/src/train_transformer/forward/mod.rs
 196 ferrum_core/src/train_transformer/threaded/mod.rs
 283 ferrum_core/src/verbose_trace_tests.rs
 197 ferrum_gui/src/commands/export/mod.rs
