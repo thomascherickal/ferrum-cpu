@@ -2,7 +2,6 @@
 # A listed file may shrink but never grow; remove it once it is at or under 100 lines.
 311 ferrum_core/benches/gemm.rs
 353 ferrum_core/src/gguf/llama/mod.rs
-458 ferrum_core/src/gguf/llama/tests.rs
 420 ferrum_core/src/gguf/test_support.rs
 453 ferrum_core/src/gguf_tokenizer/mod.rs
 221 ferrum_core/src/gguf_write/llama/mod.rs
@@ -21,10 +20,8 @@
 344 ferrum_gui/src/commands/finetune/mod.rs
 435 ferrum_gui/src/commands/gguf/mod.rs
 406 ferrum_gui/src/commands/train/mod.rs
-164 ferrum_gui/src/data/datasets/tests.rs
 714 ferrum_gui/src/ipc_errors.rs
 1317 ferrum_gui/src/ipc_tests.rs
-435 ferrum_gui/src/serving/serve/tests.rs
 909 ferrum_gui/src/sizing/estimate.rs
 308 ferrum_gui/src/test_support.rs
 180 ferrum_gui/ui/core/common.js
