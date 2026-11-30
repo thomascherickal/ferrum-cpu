@@ -49,8 +49,7 @@ Every project must include and keep up to date (after every commit):
 
 ## 5. Licensing
 
-- **Default License**: **AGPL-v3**.
-- **Terms**: Free for internal use; commercial use requires a separate commercial license from **Thomas Cherickal**.
+- **License**: dual, the **Server Side Public License v1.0** (`LICENSE-SSPL.txt`) or a **commercial license** from **Thomas Cherickal** (`LICENSE`). (User decision 2026-11-30, replacing the template default AGPL-v3; rule 22.)
 
 ## 6. Automation
 
@@ -250,6 +249,19 @@ skills. When the user states a new rule, add it here.
       colored Mermaid diagram per 200 words. This overrides the fixed doc set
       of rule 9 and Conventions, which still forbid docs beyond these, the
       named reports and the tutorials.
+    - **License: SSPL dual license** (user decision 2026-11-30). `LICENSE`
+      (SSPL v1.0 or a commercial license) and `LICENSE-SSPL.txt` govern; the
+      Cargo `license` fields are `SSPL-1.0`. Section 5 above is updated.
+    - **Data-only source files count.** A `.rs`/`.js`/`.sh`/`.py` file is
+      under the 100-line limit even when it holds only data (help texts,
+      fixtures); only non-code formats (Markdown, JSON, HTML, CSS, TOML) are
+      exempt.
+    - **Splits move their tests along.** A file split for the limit takes the
+      existing tests of the code it receives (in its own `tests.rs`); rule 19
+      asks for a new test only where a piece is left with none.
+    - **Split commits come in batches.** One suite-green commit per batch of
+      mechanical splits, one per large file split by concern (rule 1 allows
+      it for this refactor).
     - **Push: rule 7 is standing permission.** Pushing the branch or `main`
       after a green suite, as rule 7 says, needs no per-push confirmation in
       this repo. Force-push stays forbidden.

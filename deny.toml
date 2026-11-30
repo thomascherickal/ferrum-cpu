@@ -1,7 +1,7 @@
 # cargo-deny configuration — dependency vulnerability, license, and source audit.
 #
 # This governs the licenses/health of *dependencies*. The project's own license
-# is MIT (see LICENSE). Run at the workspace root and, separately, against the
+# is SSPL-1.0 or a commercial license (see LICENSE). Run at the workspace root and, separately, against the
 # excluded ferrum_gui crate (its own lockfile):
 #   cargo deny check
 #   cargo deny --manifest-path ferrum_gui/Cargo.toml check
@@ -40,6 +40,16 @@ allow = [
     "CDLA-Permissive-2.0",
 ]
 confidence-threshold = 0.8
+# Ferrum's own crates are SSPL-1.0 (or commercial, see LICENSE); the exception is per crate so
+# no dependency can bring SSPL in.
+exceptions = [
+    { crate = "ferrum_core", allow = ["SSPL-1.0"] },
+    { crate = "slm_cli", allow = ["SSPL-1.0"] },
+    { crate = "slm_server", allow = ["SSPL-1.0"] },
+    { crate = "slm_wasm", allow = ["SSPL-1.0"] },
+    { crate = "integration_tests", allow = ["SSPL-1.0"] },
+    { crate = "ferrum_gui", allow = ["SSPL-1.0"] },
+]
 
 [bans]
 # Informational (non-fatal): duplicate versions are common in large trees, and

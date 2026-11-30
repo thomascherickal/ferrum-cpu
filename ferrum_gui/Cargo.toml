@@ -2,7 +2,7 @@
 name = "ferrum_gui"
 version = "0.3.0"
 edition = "2021"
-license = "MIT OR Apache-2.0"
+license = "SSPL-1.0"
 description = "Ferrum SLM Studio — a Tauri GUI for training, evaluating, and running Ferrum SLMs"
 default-run = "ferrum_gui"
 

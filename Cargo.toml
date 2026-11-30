@@ -10,7 +10,7 @@ resolver = "2"
 [workspace.package]
 version = "0.3.0"
 edition = "2021"
-license = "MIT"
+license = "SSPL-1.0"
 rust-version = "1.87"
 
 [profile.release]
