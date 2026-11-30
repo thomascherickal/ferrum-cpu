@@ -1,10 +1,5 @@
 # AGENTS.md rule 22 ratchet: files over 100 lines on 2026-11-30, with their length then.
 # A listed file may shrink but never grow; remove it once it is at or under 100 lines.
-127 eval/lighteval/ferrum_model.py
-201 eval/lighteval/test_ferrum_model.py
-116 eval/lighteval/test_make_task_data.py
-304 eval/lighteval/test_run_sh.py
-182 eval/lighteval/test_stubbed.py
 311 ferrum_core/benches/gemm.rs
 353 ferrum_core/src/gguf/llama/mod.rs
 458 ferrum_core/src/gguf/llama/tests.rs

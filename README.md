@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Commit: `bc12015 (2026-11-30)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Commit: `e8f91b0 (2026-11-30)`_
 
 ### Repository & Codebase Overview
 

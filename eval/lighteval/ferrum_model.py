@@ -15,13 +15,12 @@ LightEval 0.13.0 quirks handled here:
 - @cached(SamplingMethod.PERPLEXITY) drops every result, so
   loglikelihood_rolling is deliberately not cached.
 """
-import atexit
-import json
 import os
-import shutil
-import tempfile
-import urllib.error
-import urllib.request
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # lighteval loads this file by path
+
+from ferrum_http import _batches, _private_cache_dir, call  # noqa: E402
 
 from lighteval.models.abstract_model import LightevalModel
 from lighteval.models.model_output import ModelResponse
@@ -29,21 +28,6 @@ from lighteval.tasks.requests import Doc, SamplingMethod
 from lighteval.utils.cache_management import SampleCache, cached
 
 URL = os.environ.get("FERRUM_URL", "http://127.0.0.1:8080").rstrip("/")
-
-
-def _private_cache_dir():
-    """$FERRUM_CACHE_DIR (run.sh points it into its own scratch dir) or a fresh temp dir removed at exit."""
-    d = os.environ.get("FERRUM_CACHE_DIR")
-    if d:
-        return d
-    d = tempfile.mkdtemp(prefix="ferrum-lighteval-")
-    atexit.register(shutil.rmtree, d, True)
-    return d
-
-
-def _batches(items, n):
-    for i in range(0, len(items), n):
-        yield items[i : i + n]
 
 
 class FerrumModel(LightevalModel):
@@ -60,20 +44,7 @@ class FerrumModel(LightevalModel):
 
     # ── HTTP ────────────────────────────────────────────────────────────
     def _call(self, path, body=None):
-        data = None if body is None else json.dumps(body).encode()
-        headers = {"content-type": "application/json"}
-        token = os.environ.get("FERRUM_TOKEN")  # the server's --token / $FERRUM_TOKEN; sent only when set
-        if token:
-            headers["authorization"] = f"Bearer {token}"
-        req = urllib.request.Request(self.url + path, data=data, headers=headers, method="GET" if body is None else "POST")
-        try:
-            with urllib.request.urlopen(req, timeout=600) as r:
-                return json.loads(r.read())
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode(errors="replace")
-            raise RuntimeError(f"ferrum-serve {self.url}{path} returned {e.code}: {detail}") from e
-        except urllib.error.URLError as e:
-            raise RuntimeError(f"cannot reach ferrum-serve at {self.url}{path}: {e.reason}") from e
+        return call(self.url, path, body)
 
     def _results(self, path, key, items):
         out = []
