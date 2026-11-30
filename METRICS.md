@@ -1,6 +1,6 @@
 # Ferrum SLM Studio — Comprehensive Software & Repository Metrics Report
 
-_Generated: 2026-11-30 · Commit: `d694523 (2026-11-30)` · Branch: `main` · Total Commits: 480_
+_Generated: 2026-11-30 · Commit: `4e01103 (2026-11-30)` · Branch: `main` · Total Commits: 481_
 
 This report provides comprehensive software engineering metrics, source code breakdown, test coverage measurements, safety invariants, memory bounds, and architectural characteristics for the Ferrum SLM engine and GUI.
 
@@ -12,8 +12,8 @@ This report provides comprehensive software engineering metrics, source code bre
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **96,244** lines (118,337 total across 1,355 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **70,107** pure code lines | 265 Rust files (83,190 total physical lines) |
+| **Total Tracked Code Lines** | **96,277** lines (118,378 total across 1,365 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **70,140** pure code lines | 265 Rust files (83,231 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -30,7 +30,7 @@ Metrics exclude generated artifacts (`target/`), dependencies (`node_modules/`, 
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1179 | 67,739 | 9,806 | 5,645 | 83,190 | 70.4% |
+| **Rust (.rs)** | 1189 | 67,772 | 9,811 | 5,648 | 83,231 | 70.4% |
 | **Markdown (.md)** | 33 | 12,341 | 1,460 | 3,106 | 16,907 | 12.8% |
 | **JavaScript (.js)** | 76 | 7,442 | 743 | 553 | 8,738 | 7.7% |
 | **JSON (.json)** | 17 | 5,205 | 0 | 0 | 5,205 | 5.4% |
@@ -40,7 +40,7 @@ Metrics exclude generated artifacts (`target/`), dependencies (`node_modules/`, 
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,355** | **96,244** | **12,282** | **9,811** | **118,337** | **100.0%** |
+| **Total Repository** | **1,365** | **96,277** | **12,287** | **9,814** | **118,378** | **100.0%** |
 
 ---
 
@@ -50,13 +50,13 @@ The Ferrum engine is split across independent modular crates enforcing separatio
 
 | Crate Name | Purpose / Role | Files | Code Lines | Comments | Blank Lines | Total Lines | Unsafe Blocks |
 |---|---|---|---|---|---|---|---|
-| **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE, loss & optimizer | 595 | 33,361 | 4,517 | 2,804 | 40,682 | **0** (`forbid`) |
+| **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE, loss & optimizer | 605 | 33,394 | 4,522 | 2,807 | 40,723 | **0** (`forbid`) |
 | **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, runtime-export, finetune | 225 | 13,510 | 858 | 1,015 | 15,383 | **0** (`forbid`) |
 | **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`, `/v1/chat/completions`) | 85 | 4,628 | 337 | 390 | 5,355 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker execution | 22 | 1,206 | 184 | 133 | 1,523 | **0** (`forbid`) |
 | **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, job queue, sizing) | 172 | 12,842 | 1,177 | 915 | 14,934 | **0** (`forbid`) |
 | **`tests`** | Workspace integration, runtime compatibility, hostile input, and E2E test suite | 80 | 4,560 | 365 | 388 | 5,313 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **1179** | **70,107** | **7,438** | **5,645** | **83,190** | **0** |
+| **Total Rust** | **Workspace & GUI** | **1189** | **70,140** | **7,443** | **5,648** | **83,231** | **0** |
 
 ---
 
