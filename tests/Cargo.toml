@@ -23,7 +23,7 @@ path = "tests/test_slm.rs"
 
 [[test]]
 name = "test_qat_cache"
-path = "tests/test_qat_cache.rs"
+path = "tests/test_qat_cache/main.rs"
 
 [[test]]
 name = "test_gguf_llm"
@@ -50,7 +50,7 @@ path = "tests/gap_gguf.rs"
 
 [[test]]
 name = "gap_eos"
-path = "tests/gap_eos.rs"
+path = "tests/gap_eos/main.rs"
 
 [[test]]
 name = "test_runtime_compat"
@@ -74,7 +74,7 @@ path = "tests/test_bench_script.rs"
 
 [[test]]
 name = "test_cli_matrix"
-path = "tests/test_cli_matrix.rs"
+path = "tests/test_cli_matrix/main.rs"
 
 [[test]]
 name = "test_token_training"
@@ -82,11 +82,11 @@ path = "tests/test_token_training.rs"
 
 [[test]]
 name = "test_coverage_script"
-path = "tests/test_coverage_script.rs"
+path = "tests/test_coverage_script/main.rs"
 
 [[test]]
 name = "test_context_scripts"
-path = "tests/test_context_scripts.rs"
+path = "tests/test_context_scripts/main.rs"
 
 [[test]]
 name = "test_line_limit"
