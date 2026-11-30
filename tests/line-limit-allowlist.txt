@@ -36,7 +36,6 @@
 308 ferrum_gui/src/test_support.rs
 180 ferrum_gui/ui/core/common.js
 182 ferrum_gui/ui/core/live.js
-130 ferrum_gui/ui/core/mode.js
 144 ferrum_gui/ui/core/settings.js
 224 ferrum_gui/ui/core/tooltip.js
 210 ferrum_gui/ui/tabs/datasets_tab.js
@@ -52,7 +51,6 @@
 177 ferrum_gui/ui/tests/testdom.js
 256 ferrum_gui/ui/tests/tooltip.test.js
 342 scripts/update_metrics.sh
-132 scripts/verify_runtimes.sh
 451 slm_cli/src/args/tests.rs
 133 slm_cli/src/export/mod.rs
 277 slm_cli/src/finetune/mod.rs
