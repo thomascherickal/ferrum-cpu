@@ -48,8 +48,7 @@ Thomas Cherickal.
 
 To inquire about commercial, cloud-hosting, or OEM licensing terms, contact:
 - Licensor: Thomas Cherickal
-- Email: [licensing@yourdomain.com]
-- Website: [yourdomain.com/licensing]
+- Email: thomascherickal@gmail.com
 
 TRADEMARKS & THIRD-PARTY COMPONENTS
 1. Trademarks: Neither the name of Thomas Cherickal nor the names of
@@ -150,7 +149,7 @@ commercial customer ("Licensee"), the following terms govern Commercial Use:
    This Agreement remains in effect for the Subscription Term and renews unless
    [30/60] days' written notice is given. Upon termination, Licensee must cease
    use of the commercial edition or transition to compliance under SSPL v1.0.
-   Governed by the laws of [Jurisdiction, e.g., India].
+   Governed by the laws of India.
 
 --------------------------------------------------------------------------------
 SECTION 4: SOURCE FILE HEADER TEMPLATE (COPY INTO CODE FILES)
@@ -171,7 +170,7 @@ SECTION 4: SOURCE FILE HEADER TEMPLATE (COPY INTO CODE FILES)
  * - For commercial/proprietary use: If you do not wish to comply with the terms
  *   of the SSPL (including Section 13 SaaS source-disclosure obligations), you
  *   must purchase a Commercial License from Thomas Cherickal. Contact
- *   [licensing@yourdomain.com] for details.
+ *   thomascherickal@gmail.com for details.
  *
  * This program is distributed in the hope that it will be useful, WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
