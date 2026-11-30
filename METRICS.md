@@ -1,6 +1,6 @@
 # Ferrum SLM Studio — Comprehensive Software & Repository Metrics Report
 
-_Generated: 2026-11-30 · Commit: `003bcb1 (2026-11-30)` · Branch: `main` · Total Commits: 453_
+_Generated: 2026-11-30 · Commit: `fae141c (2026-11-30)` · Branch: `main` · Total Commits: 454_
 
 This report provides comprehensive software engineering metrics, source code breakdown, test coverage measurements, safety invariants, memory bounds, and architectural characteristics for the Ferrum SLM engine and GUI.
 
@@ -12,8 +12,8 @@ This report provides comprehensive software engineering metrics, source code bre
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **89,301** lines (110,572 total across 401 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **68,210** pure code lines | 265 Rust files (80,625 total physical lines) |
+| **Total Tracked Code Lines** | **89,382** lines (110,657 total across 401 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **68,219** pure code lines | 265 Rust files (80,634 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -30,17 +30,17 @@ Metrics exclude generated artifacts (`target/`), dependencies (`node_modules/`, 
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 269 | 65,865 | 9,734 | 5,026 | 80,625 | 73.8% |
-| **Markdown (.md)** | 32 | 12,207 | 1,454 | 3,098 | 16,759 | 13.7% |
+| **Rust (.rs)** | 269 | 65,874 | 9,734 | 5,026 | 80,634 | 73.7% |
+| **Markdown (.md)** | 32 | 12,276 | 1,454 | 3,101 | 16,831 | 13.7% |
 | **JavaScript (.js)** | 55 | 7,348 | 701 | 548 | 8,597 | 8.2% |
 | **Python (.py)** | 11 | 1,056 | 25 | 212 | 1,293 | 1.2% |
 | **HTML (.html)** | 2 | 807 | 0 | 34 | 841 | 0.9% |
 | **Shell (.sh)** | 9 | 593 | 126 | 107 | 826 | 0.7% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **JSON (.json)** | 7 | 460 | 0 | 0 | 460 | 0.5% |
-| **TOML (.toml)** | 9 | 227 | 42 | 45 | 314 | 0.3% |
+| **TOML (.toml)** | 9 | 230 | 42 | 46 | 318 | 0.3% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **401** | **89,301** | **12,161** | **9,110** | **110,572** | **100.0%** |
+| **Total Repository** | **401** | **89,382** | **12,161** | **9,114** | **110,657** | **100.0%** |
 
 ---
 
@@ -55,8 +55,8 @@ The Ferrum engine is split across independent modular crates enforcing separatio
 | **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`, `/v1/chat/completions`) | 20 | 4,479 | 337 | 339 | 5,155 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker execution | 5 | 1,169 | 184 | 122 | 1,475 | **0** (`forbid`) |
 | **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, job queue, sizing) | 49 | 12,603 | 1,176 | 847 | 14,626 | **0** (`forbid`) |
-| **`tests`** | Workspace integration, runtime compatibility, hostile input, and E2E test suite | 26 | 4,383 | 352 | 327 | 5,062 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **269** | **68,210** | **7,389** | **5,026** | **80,625** | **0** |
+| **`tests`** | Workspace integration, runtime compatibility, hostile input, and E2E test suite | 26 | 4,392 | 352 | 327 | 5,071 | **0** (`forbid`) |
+| **Total Rust** | **Workspace & GUI** | **269** | **68,219** | **7,389** | **5,026** | **80,634** | **0** |
 
 ---
 

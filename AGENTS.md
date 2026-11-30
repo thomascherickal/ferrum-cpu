@@ -230,6 +230,30 @@ skills. When the user states a new rule, add it here.
     2026-11-07. Where rules 2 and 17 mention dispatching or relaunching
     agents, read them as applying to this one session.
 
+22. **Template vs project rules (user decisions, 2026-11-30).** Where the
+    template sections 1 to 7 at the top of this file clash with the project
+    rules, these rulings apply:
+    - **100-line limit: ratchet.** No source or test file may exceed 100
+      lines. The repo-wide test `test_line_limit` enforces it with an
+      allowlist of the files that were over the limit on 2026-11-30, each
+      with its current length as a ceiling. A listed file may shrink but never
+      grow; a new file over 100 lines fails. Split the listed files batch by
+      batch, each batch suite-green, and remove them from the allowlist as
+      they come under the limit.
+    - **Coverage: project rules win.** Coverage runs only in CI (rule 10);
+      the floors stay at 95 %+ and rise toward 100 % (rule 15). The template's
+      local 100 % gate before every commit does not apply.
+    - **Docs: the template wins.** Docs use lowercase kebab-case names
+      (`readme.md`, `manual.md`, `status.md`, `samples.md`, `glossary.md`,
+      `metrics.md`), the template's reports exist (`test-time-report.md`,
+      `system-profile.md`, `next-steps.md`), and every doc page carries one
+      colored Mermaid diagram per 200 words. This overrides the fixed doc set
+      of rule 9 and Conventions, which still forbid docs beyond these, the
+      named reports and the tutorials.
+    - **Push: rule 7 is standing permission.** Pushing the branch or `main`
+      after a green suite, as rule 7 says, needs no per-push confirmation in
+      this repo. Force-push stays forbidden.
+
 ## Hard constraints
 
 Do not break these; they are the product's selling points.

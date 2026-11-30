@@ -87,3 +87,7 @@ path = "tests/test_coverage_script.rs"
 [[test]]
 name = "test_context_scripts"
 path = "tests/test_context_scripts.rs"
+
+[[test]]
+name = "test_line_limit"
+path = "tests/test_line_limit.rs"
