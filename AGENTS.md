@@ -177,11 +177,19 @@ skills. When the user states a new rule, add it here.
     files, the next steps in order, every open question for the user, and which
     brief a fresh agent needs if the running one dies. At every task boundary,
     before dispatching the next agent, read the real 5-hour usage: first
-    `.superpowers/usage.json` (`five_hour_used_percentage`, written by the
-    user's status-line script when it is set up to; ignore it when
+    `.superpowers/usage.json` (`five_hour_used_percentage`; ignore it when
     `written_at` is more than 10 minutes old), else the percentage the user
     reports from the status line (`5h:N%`). A model cannot see the status line
-    or the limit itself. At **98 % or more**: do not dispatch another agent,
+    or the limit itself, so `.claude/settings.json` runs
+    `scripts/statusline.sh` as the status line: it records the 5-hour usage in
+    `usage.json` and the context-window usage in `context.json`, then hands the
+    JSON to the user's own `~/.claude/statusline-command.sh` so the display is
+    unchanged. `scripts/handoff_check.sh` runs as a `PostToolUse` and
+    `UserPromptSubmit` hook: the first time either figure reaches 98 %
+    (`HANDOFF_AT` overrides) it injects the hand-off instruction, then stays
+    quiet until both fall under 90 %. If that message appears, obey it before
+    anything else. Both scripts are tested in
+    `tests/tests/test_context_scripts.rs`. At **98 % or more**: do not dispatch another agent,
     rewrite `.superpowers/HANDOFF.md` completely (the file is the only thing the
     next session gets), commit and push finished work, say so in one line, and
     stop. At the start of every session, if `.superpowers/HANDOFF.md` exists,
@@ -291,8 +299,8 @@ Do not break these; they are the product's selling points.
 | `slm_wasm/` | wasm-bindgen browser bindings (`Slm` text API, `TransformerSLMModel` token-id model); native-callable logic in `text.rs` and `token_model.rs` (`lib.rs` is one-line forwards, excluded from coverage), unit tests compare it with the library; `demo/` is the browser demo page + Web Worker with dependency-free Node tests (`node slm_wasm/demo/*.test.js`); `tests/node.rs` is the `wasm-bindgen-test` suite (wasm32 only, runs on CI) |
 | `eval/lighteval/` | Python: `FerrumModel`, `ferrum_tasks.py`, `run.sh`; pinned `lighteval==0.13.0` |
 | `dvc.yaml`, `params.yaml`, `dvc.lock`, `.dvc/` | fetch → prepare → train → eval (the `lighteval` stage is opt-in in `eval/lighteval/dvc.yaml`) |
-| `scripts/` | `fetch.sh`, `bench_slm.sh`, `build_wasm.sh`, `verify_runtimes.sh`, `coverage.sh` (local line coverage, only when the user asks, rule 10) |
-| `tests/` | Cross-crate integration/regression tests (`tests/tests/*.rs`), incl. `test_runtime_compat.rs` and `test_tiny_library.rs` (tiny-model library end to end) `test_bench_script.rs` (`scripts/bench_slm.sh` path handling) and `test_cli_matrix.rs` (every subcommand has a binary test, every server route an HTTP e2e test) |
+| `scripts/` | `fetch.sh`, `bench_slm.sh`, `build_wasm.sh`, `verify_runtimes.sh`, `coverage.sh` (local line coverage, only when the user asks, rule 10), `statusline.sh` and `handoff_check.sh` (the rule 17 trigger) |
+| `tests/` | Cross-crate integration/regression tests (`tests/tests/*.rs`), incl. `test_context_scripts.rs` (the rule 17 scripts), `test_runtime_compat.rs` and `test_tiny_library.rs` (tiny-model library end to end) `test_bench_script.rs` (`scripts/bench_slm.sh` path handling) and `test_cli_matrix.rs` (every subcommand has a binary test, every server route an HTTP e2e test) |
 | `docs/` | `FERRUM-CAPABILITIES.md` (capability estimates by RAM tier and processor), `GAP-REPORT.md` (functionality gaps and the front-end parity matrix), `RESUME-CANCEL-AND-PREPARE.md` (tutorial: exact resume, corpus identity, cancel, the prepare commit marker), `SERVING-IMPORTED-MODELS.md` (tutorial: serving an imported Llama/Qwen GGUF with `ferrum-serve`), `SLM-EDGE-USE-CASES.md` (a standalone article on what small language models do on edge devices; it makes no claims about Ferrum), `AUDIT-REPORT.md` (the 2026-11-05 audit: method, findings, what passed and what was not run), `GUI-TOOLTIPS.md` (the GUI tooltip texts and their guard), `COVERAGE-RESULTS.md` (the record of past local coverage runs), plus the agent-skill config in `docs/agents/` and the plans/specs in `docs/superpowers/` |
 | `ferrum_gui/` | Tauri app "Ferrum SLM Studio" — **excluded from the workspace**. `src/` is grouped by concern: `commands/` (the Tauri commands per tab), `sizing/` (hardware, estimates, pre-flight, Capable), `data/` (datasets, prepare, tokenize), `serving/` (serve, runtime_export), `infra/` (error, http, jobs, paths, progress); dependencies point `commands` -> `sizing`/`data`/`serving` -> `infra`, and code names the group (`crate::infra::error`); `lib.rs` re-exports only the public `estimate`, `estimate_cmd` and `hardware` as `ferrum_gui_lib::x`; `ui/` holds `index.html`, `styles.css`, `logo.png` and the folders `core/`, `tabs/`, `tests/` (see Commands); `src/serving/serve.rs` runs the `slm_server` library in-process for the Serve tab; `docs/assets/logo.png` is the source of every bundle icon (`cargo tauri icon docs/assets/logo.png -o <dir>`; `icons/icon.svg` was removed 2026-11-07; `ui/favicon.ico` and `docs/assets/favicon.png` are the favicon); `.github/workflows/release.yml` builds the Linux AppImage and deb (tags `v*` and `workflow_dispatch`, draft release on a tag) |
 

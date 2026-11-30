@@ -1,0 +1,28 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/scripts/statusline.sh\"; [ -f \"$f\" ] || f=\"${CLAUDE_PROJECT_DIR:-.}/scripts/statusline.sh\"; [ -f \"$f\" ] || exit 0; exec bash \"$f\""
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/scripts/handoff_check.sh\"; [ -f \"$f\" ] || f=\"${CLAUDE_PROJECT_DIR:-.}/scripts/handoff_check.sh\"; [ -f \"$f\" ] || exit 0; exec bash \"$f\" PostToolUse"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/scripts/handoff_check.sh\"; [ -f \"$f\" ] || f=\"${CLAUDE_PROJECT_DIR:-.}/scripts/handoff_check.sh\"; [ -f \"$f\" ] || exit 0; exec bash \"$f\" UserPromptSubmit"
+          }
+        ]
+      }
+    ]
+  }
+}
