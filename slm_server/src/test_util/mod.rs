@@ -3,7 +3,7 @@
 use crate::imported::Imported;
 use ferrum_core::{GenerativeSLM, Gguf, GgufTokenizer, Rng, TransformerConfig};
 
-#[path = "../../tests/common/llama.rs"]
+#[path = "../../tests/common/llama/mod.rs"]
 pub(crate) mod llama;
 
 /// The imported backend for GGUF `bytes`, at f32.

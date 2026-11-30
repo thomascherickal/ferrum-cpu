@@ -1,9 +1,4 @@
-//! A tiny synthetic Llama GGUF (2 layers, dim 8, 32-token letter vocabulary, f32 weights), built
-//! in memory: the stub model for the imported-model tests. Shared by the unit tests
-//! (`src/test_util/mod.rs` includes this file) and the integration tests.
-#![allow(dead_code)] // each test crate uses a different subset
-
-use ferrum_core::{GgufBuilder, MetaValue};
+use super::*;
 
 /// The 32-entry vocabulary: `a`..`z`, the byte-level BPE space `Ġ`, then `<f0>`..`<f4>`.
 pub fn letter_vocab() -> Vec<String> {
@@ -15,6 +10,7 @@ pub fn letter_vocab() -> Vec<String> {
 
 /// Id of `<f0>`, used as BOS and `<f1>`, used as EOS when a test asks for them.
 pub const BOS: u32 = 27;
+
 pub const EOS: u32 = 28;
 
 /// The tiny llama with the letter vocabulary, a 16-token context and `extra` metadata (BOS/EOS
@@ -102,45 +98,3 @@ pub fn tiny_llama_bos_eos() -> Vec<u8> {
 
 /// Ids of the ChatML specials in [`tiny_llama_chatml`] (they replace `<f2>` and `<f3>`).
 pub const IM_START: u32 = 29;
-pub const IM_END: u32 = 30;
-
-/// [`tiny_llama_bos_eos`] with a ChatML chat template: `tokenizer.chat_template` names
-/// `<|im_start|>`, and `<|im_start|>` / `<|im_end|>` are single tokens of the vocabulary.
-/// The context is 64 tokens, so a rendered turn (about 20 tokens) is not cut.
-pub fn tiny_llama_chatml() -> Vec<u8> {
-    let mut v = letter_vocab();
-    v[IM_START as usize] = "<|im_start|>".into();
-    v[IM_END as usize] = "<|im_end|>".into();
-    tiny_llama(&[
-        ("llama.context_length", MetaValue::U32(64)),
-        ("tokenizer.ggml.bos_token_id", MetaValue::U32(BOS)),
-        ("tokenizer.ggml.eos_token_id", MetaValue::U32(EOS)),
-        ("tokenizer.ggml.add_bos_token", MetaValue::Bool(true)),
-        (
-            "tokenizer.ggml.tokens",
-            MetaValue::Array(v.into_iter().map(MetaValue::String).collect()),
-        ),
-        (
-            "tokenizer.chat_template",
-            MetaValue::String(
-                "{% for m in messages %}<|im_start|>{{ m.content }}<|im_end|>{% endfor %}".into(),
-            ),
-        ),
-    ])
-}
-
-/// [`tiny_llama`] with a SentencePiece tokenizer (`tokenizer.ggml.model = "llama"`):
-/// `a`..`z`, `▁`, `▁a`, `<f0>`..`<f3>`.
-pub fn tiny_llama_spm() -> Vec<u8> {
-    let mut v: Vec<String> = ('a'..='z').map(|c| c.to_string()).collect();
-    v.push("\u{2581}".into());
-    v.push("\u{2581}a".into());
-    v.extend((0..4).map(|i| format!("<f{i}>")));
-    tiny_llama(&[
-        ("tokenizer.ggml.model", MetaValue::String("llama".into())),
-        (
-            "tokenizer.ggml.tokens",
-            MetaValue::Array(v.into_iter().map(MetaValue::String).collect()),
-        ),
-    ])
-}

@@ -44,11 +44,8 @@
 240 slm_cli/src/run_gguf/mod.rs
 420 slm_cli/src/train/mod.rs
 251 slm_cli/tests/common/mod.rs
-146 slm_server/tests/common/llama.rs
 147 slm_wasm/demo/demo.test.js
 269 slm_wasm/src/lib.rs
 158 slm_wasm/tests/node.rs
-214 tests/tests/synth/mod.rs
 109 tests/tests/test_gguf_export/support.rs
-221 tests/tests/test_gguf_llm/support.rs
 349 tests/tests/test_hostile_inputs/support.rs
