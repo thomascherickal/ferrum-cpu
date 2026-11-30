@@ -1,6 +1,6 @@
 # Ferrum SLM Studio — Comprehensive Software & Repository Metrics Report
 
-_Generated: 2026-11-30 · Commit: `2f51cd6 (2026-11-30)` · Branch: `main` · Total Commits: 465_
+_Generated: 2026-11-30 · Commit: `41dd77a (2026-11-30)` · Branch: `main` · Total Commits: 466_
 
 This report provides comprehensive software engineering metrics, source code breakdown, test coverage measurements, safety invariants, memory bounds, and architectural characteristics for the Ferrum SLM engine and GUI.
 
@@ -12,8 +12,8 @@ This report provides comprehensive software engineering metrics, source code bre
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **95,588** lines (117,343 total across 1,081 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **69,398** pure code lines | 265 Rust files (82,204 total physical lines) |
+| **Total Tracked Code Lines** | **95,708** lines (117,493 total across 1,165 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **69,495** pure code lines | 265 Rust files (82,353 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -30,17 +30,17 @@ Metrics exclude generated artifacts (`target/`), dependencies (`node_modules/`, 
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 920 | 67,020 | 9,774 | 5,410 | 82,204 | 70.1% |
+| **Rust (.rs)** | 1004 | 67,139 | 9,752 | 5,462 | 82,353 | 70.1% |
 | **Markdown (.md)** | 33 | 12,365 | 1,460 | 3,107 | 16,932 | 12.9% |
 | **JavaScript (.js)** | 73 | 7,550 | 739 | 552 | 8,841 | 7.9% |
-| **JSON (.json)** | 17 | 5,204 | 0 | 0 | 5,204 | 5.4% |
+| **JSON (.json)** | 17 | 5,205 | 0 | 0 | 5,205 | 5.4% |
 | **Python (.py)** | 11 | 1,056 | 25 | 212 | 1,293 | 1.1% |
 | **HTML (.html)** | 2 | 824 | 0 | 34 | 858 | 0.9% |
 | **Shell (.sh)** | 9 | 593 | 126 | 107 | 826 | 0.6% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,081** | **95,588** | **12,247** | **9,508** | **117,343** | **100.0%** |
+| **Total Repository** | **1,165** | **95,708** | **12,225** | **9,560** | **117,493** | **100.0%** |
 
 ---
 
@@ -54,9 +54,9 @@ The Ferrum engine is split across independent modular crates enforcing separatio
 | **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, runtime-export, finetune | 159 | 13,299 | 847 | 958 | 15,104 | **0** (`forbid`) |
 | **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`, `/v1/chat/completions`) | 69 | 4,579 | 337 | 368 | 5,284 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker execution | 5 | 1,169 | 184 | 122 | 1,475 | **0** (`forbid`) |
-| **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, job queue, sizing) | 80 | 12,702 | 1,176 | 861 | 14,739 | **0** (`forbid`) |
+| **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, job queue, sizing) | 164 | 12,799 | 1,176 | 913 | 14,888 | **0** (`forbid`) |
 | **`tests`** | Workspace integration, runtime compatibility, hostile input, and E2E test suite | 45 | 4,443 | 359 | 340 | 5,142 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **920** | **69,398** | **7,396** | **5,410** | **82,204** | **0** |
+| **Total Rust** | **Workspace & GUI** | **1004** | **69,495** | **7,396** | **5,462** | **82,353** | **0** |
 
 ---
 
