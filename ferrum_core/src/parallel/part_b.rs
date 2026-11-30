@@ -1,3 +1,4 @@
+#[cfg(not(target_arch = "wasm32"))]
 use super::*;
 
 /// Start up to `n` workers with `spawn`. A failed spawn (e.g. `RLIMIT_NPROC`)
