@@ -3,69 +3,14 @@
 // blocked, full or hold junk (private windows, cleared data, an older build), so every access is
 // in try/catch and the page works the same without it. File contents and secrets are never
 // stored: only field values the user typed or picked (paths, numbers, switches, short texts) and
-// the evaluation result rows (re-rendered through the escaping builders on load).
+// the evaluation result rows (re-rendered through the escaping builders on load). The stateless
+// field rules and the stored-text checks live in settings_fields.js.
 "use strict";
 (function (global) {
-  const KEY = "ferrum-slm-studio:settings";
-  const VERSION = 1;
+  const isNode = typeof module !== "undefined" && module.exports;
+  const F = isNode ? require("./settings_fields.js") : global.FerrumSettingsFields;
+  const { KEY, VERSION, MAX_TEXT, MAX_EVAL_RUNS, FOLDER_KINDS, isNever, savedFields, isCheckbox, read, write, parse, dirOf } = F;
   const SAVE_DELAY_MS = 400;
-  const MAX_TEXT = 4096;      // a longer value is not a setting; it is dropped, not cut
-  const MAX_EVAL_RUNS = 50;
-  const FOLDER_KINDS = ["open", "save", "dir"];
-
-  // Fields that must never be written down: pasted, downloaded or generated text (file contents),
-  // the HuggingFace token, the UI mode switch (managed by mode.js), and the "try anyway" switches
-  // that skip a safety check.
-  const NEVER = new Set(["dsRaw", "dsPreview", "evText", "rxModelfile", "dsHfToken", "uiMode"]);
-  const isNever = (id) => NEVER.has(id) || /Force$|Token$/.test(id);
-
-  // The fields worth remembering on a page: text, number and select inputs, checkboxes and the
-  // remaining textareas, each with an id.
-  function savedFields(doc) {
-    return Array.from(doc.querySelectorAll("input,select,textarea")).filter((el) => {
-      const type = (el.getAttribute("type") || "text").toLowerCase();
-      return el.id && !isNever(el.id) && ["text", "number", "checkbox"].includes(el.tagName === "INPUT" ? type : "text");
-    });
-  }
-
-  const isCheckbox = (el) => el.tagName === "INPUT" && (el.getAttribute("type") || "").toLowerCase() === "checkbox";
-  const read = (el) => (isCheckbox(el) ? !!el.checked : String(el.value));
-
-  // Put a stored value into a field if it has the right type (and, for a select, is an option).
-  function write(el, v) {
-    if (isCheckbox(el)) { if (typeof v === "boolean") el.checked = v; return; }
-    if (typeof v !== "string" || v.length > MAX_TEXT) return;
-    if (el.tagName === "SELECT" && !Array.from(el.querySelectorAll("option")).some((o) => (o.getAttribute("value") || "") === v)) return;
-    el.value = v;
-  }
-
-  // Stored text -> a clean state, or the empty state for anything unusable (junk, other version).
-  function parse(text) {
-    const empty = () => ({ fields: {}, folders: {}, evalRuns: [] });
-    let o;
-    try { o = JSON.parse(text); } catch (_) { return empty(); }
-    if (!o || typeof o !== "object" || Array.isArray(o) || o.version !== VERSION) return empty();
-    const plain = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
-    const fields = {};
-    for (const [id, v] of Object.entries(plain(o.fields))) {
-      if (typeof v === "boolean" || (typeof v === "string" && v.length <= MAX_TEXT)) fields[id] = v;
-    }
-    const folders = {};
-    for (const k of FOLDER_KINDS) {
-      const v = plain(o.folders)[k];
-      if (typeof v === "string" && v && v.length <= MAX_TEXT) folders[k] = v;
-    }
-    const evalRuns = (Array.isArray(o.evalRuns) ? o.evalRuns : [])
-      .filter((run) => Array.isArray(run) && run.length && run.every((r) => r && typeof r === "object" && !Array.isArray(r)))
-      .slice(-MAX_EVAL_RUNS);
-    return { fields, folders, evalRuns };
-  }
-
-  // The directory part of a path (either separator); "" when there is none.
-  function dirOf(p) {
-    const i = Math.max(p.lastIndexOf("/"), p.lastIndexOf("\\"));
-    return i > 0 ? p.slice(0, i) : i === 0 ? p.slice(0, 1) : "";
-  }
 
   // `getStorage()` answers the Storage or throws / returns null when there is none.
   function create({ doc, getStorage, win }) {
@@ -136,6 +81,6 @@
   }
 
   const api = { create, parse, dirOf, isNever, savedFields, KEY, VERSION };
-  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (isNode) module.exports = api;
   else global.FerrumSettings = api;
 })(typeof window !== "undefined" ? window : globalThis);

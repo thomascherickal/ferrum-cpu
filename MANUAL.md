@@ -2269,13 +2269,15 @@ the bottom has a *Hide log* / *Show log* button (`#btnToggleLog`); it starts
 collapsed in Beginner and open in Expert, and switching mode resets it.
 
 **Mode-aware tooltips.** A control's bubble shows different sections per
-mode (`contentFromHelp` in `ui/core/tooltip.js`, called from `live.js` with the
+mode (`contentFromHelp` in `ui/core/tooltip_content.js`, re-exported by `tooltip.js`, called from `live.js` with the
 body's `data-mode`). Beginner: *New to AI?*, then *What it is* (or *What it
 does* for buttons); *How it works* is left out when the entry has beginner
 text. Expert: *What it is* (or *What it does*), then *How it works*; *New to
 AI?* is left out. The live estimate ("Now") is inserted right after the first
 section. Covered by the Node tests `mode.test.js`, `tooltip.test.js` and
 `live.test.js`; not verified: the bubble was not opened in a running app.
+Each of the last two is a driver plus topic parts (`tooltip_dom.test.js`,
+`live_tabs.test.js`, ...) that share a `*_harness.js` helper.
 
 **Live estimates on every button.** A button's tooltip also says what it does
 and an *estimated time* and *RAM need* computed by `estimate_job` from your
@@ -2366,9 +2368,9 @@ the file dialogs) is unknown.
 
 ```text
 ui/               index.html, styles.css and logo.png (frontendDist = "ui"), and three folders:
-ui/core/          app.js (wires the page: Tauri bindings, the shared env, backend events, start-up) and the shared plain scripts, each `window.FerrumXxx.create(env)` with a `module.exports` twin for Node: shell.js (tabs, Browse, Stop buttons, terminal), common.js (toasts, field readers, formatters, loss chart, progress bars), a11y.js (tab-bar keys, modal dialog focus), settings.js (remembered form values), errors.js (reads a command error, truncates it, builds the copy-details text), escape.js, stream.js, gguf_budget.js (the over-budget dialog), help.js (the help text of every field and button, as data), tooltip.js (accessible tooltips), estimate_view.js (formats hardware and estimates), live.js (wires tooltips and estimates to the page)
-ui/tabs/          one module per tab: datasets_tab.js, prepare_tab.js, tokenize_tab.js, train_tab.js (form, pre-flight, chart), generate_tab.js, evaluate_tab.js, models_tab.js, capable_tab.js, gguf_tab.js, finetune_tab.js, runtime_tab.js (the Ollama / LM Studio block), export_tab.js, serve_tab.js, system_tab.js
-ui/tests/         the *.test.js files run with plain `node` (the tab modules are tested through app_flows.test.js), the dependency-free DOM stand-in testdom.js, the app loader testapp.js, testhtml.js, and the two pinned argument fixtures
+ui/core/          app.js (wires the page: Tauri bindings, the shared env, backend events, start-up) and the shared plain scripts, each `window.FerrumXxx.create(env)` with a `module.exports` twin for Node: shell.js (tabs, Browse, Stop buttons, terminal), common.js (toasts, field readers; formatters, loss chart and progress bars in common_format.js, error lines in common_errline.js), a11y.js (tab-bar keys, modal dialog focus), settings.js (remembered form values; the field rules in settings_fields.js), errors.js (reads a command error, truncates it, builds the copy-details text), escape.js, stream.js, gguf_budget.js (the over-budget dialog), help.js (the help text of every field and button, as data), tooltip.js (accessible tooltips; pure content and placement in tooltip_content.js, the bubble in tooltip_bubble.js), estimate_view.js (formats hardware and estimates), live.js (wires tooltips and estimates to the page; per-button parameters in live_params.js, the estimate requests in live_estimate.js)
+ui/tabs/          one module per tab, a few with sibling parts loaded before them: datasets_tab.js (datasets_bar.js, datasets_catalog.js), prepare_tab.js, tokenize_tab.js, train_tab.js (pre-flight; the form in train_params.js, the run and chart in train_run.js), generate_tab.js, evaluate_tab.js, models_tab.js, capable_tab.js, gguf_tab.js, finetune_tab.js, runtime_tab.js (the Ollama / LM Studio block), export_tab.js, serve_tab.js (serve_form.js, serve_output.js), system_tab.js
+ui/tests/         the *.test.js files run with plain `node` (the tab modules are tested through app_flows.test.js, a driver plus app_flows_*.test.js topic parts; the larger suites share a `*_harness.js` setup helper), the dependency-free DOM stand-in testdom.js, the app loader testapp.js, testhtml.js, and the two pinned argument fixtures
 src/lib.rs        Tauri builder, shared state, verbose → event sink, command registry; re-exports only estimate, estimate_cmd and hardware
 src/commands/     #[tauri::command]s calling ferrum_core directly, one file per area: mod.rs (re-exports, shared helpers), text.rs (download, clean, save, read), train.rs, generate.rs, gguf.rs (model_info, gguf_info, run_gguf), guard.rs (quant parsing and the RAM-guard estimates), finetune.rs, export.rs, system.rs; each with its tests
 src/evaluate.rs   the Evaluate tab: Ferrum models and imported GGUFs, the `eval --json` numbers
@@ -2401,9 +2403,12 @@ few seconds:
 | Regression | The estimate for a tiny job is compared with its measured wall time on training, generation, evaluation, cleaning, preparing a dataset, tokenizing, GGUF run, fine-tune and export; it must stay within 0.05x to 20x of the measurement (a floor of 10 ms applies) | `tests/regression_estimate.rs` |
 | Node | Help completeness (every control in `index.html` has an entry of the required length), the 30-word tool-tip guard over every element of `index.html` (`tooltips_guard.test.js`), tooltip positioning and behaviour, estimate formatting, the live wiring, the real `app.js` flows (train, datasets, generate streaming, evaluate, models, GGUF, fine-tune, export, prepare, tokenize, the Ollama / LM Studio block, the Serve tab (validation, generated token, start, poll, copy, stop, a server that dies), the Stop buttons, capability, browse, plain browser) against a stub DOM and a fake backend, `invoke()` names versus `lib.rs`, the CSP, and accessibility (below) | `ui/*.test.js` (`ui/tests/icons.test.js` also checks the bundle icons' PNG, ICO and ICNS structure) |
 
-After changing what `live.js` or `app.js` sends, regenerate the pinned
+After changing what `live.js` (`live_params.js`), `app.js` or a tab module (with its
+parts, such as `train_params.js` or `serve_form.js`) sends, regenerate the pinned
 arguments with `UPDATE_FIXTURE=1 node ui/tests/live.test.js` and
 `UPDATE_FIXTURE=1 node ui/tests/app_flows.test.js`, then run `cargo test`.
+Each of the two is a driver that runs its topic parts (`live_*.test.js`,
+`app_flows_*.test.js`, set up by `*_harness.js`) and keeps the fixture check.
 
 ### 10.8 Accessibility
 
@@ -2456,7 +2461,7 @@ one for folders) and the Evaluate table. It is stored in the webview's
 - **Never stored:** the raw, preview and held-out text boxes and the generated
   Modelfile (file contents), the Hugging Face token, and the "try anyway"
   switches that skip a safety check. A new text box or token field has to be
-  added to the list in `ui/core/settings.js` on purpose; `ui/tests/settings.test.js` fails
+  added to the list in `ui/core/settings_fields.js` on purpose; `ui/tests/settings.test.js` fails
   until it is.
 - **Evaluate table:** the result rows are stored, not HTML, and are rendered
   again through the escaping builder, so a hand-edited entry cannot inject
@@ -2467,7 +2472,8 @@ one for folders) and the Evaluate table. It is stored in the webview's
 - **Reset settings** (top bar) deletes the stored data, puts every field back to
   its starting value and empties the Evaluate table. Nothing on disk is touched.
 
-`ui/tests/settings.test.js` covers the round trip, the debounce and the flush on
+`ui/tests/settings.test.js` (a driver plus `settings_module`, `settings_store` and
+`settings_page.test.js`, set up by `settings_harness.js`) covers the round trip, the debounce and the flush on
 hide, the folders, the never-stored fields (a leaked marker string is searched
 for in the stored text), junk and throwing storage, and the whole flow through
 the real page. A real webview's `localStorage` was not exercised.

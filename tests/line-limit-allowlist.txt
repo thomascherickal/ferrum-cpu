@@ -2,10 +2,3 @@
 # A listed file may shrink but never grow; remove it once it is at or under 100 lines.
 148 ferrum_core/src/gguf/llama/mod.rs
 168 ferrum_core/src/slm/training_loop/mod.rs
-180 ferrum_gui/ui/core/common.js
-182 ferrum_gui/ui/core/live.js
-144 ferrum_gui/ui/core/settings.js
-224 ferrum_gui/ui/core/tooltip.js
-210 ferrum_gui/ui/tabs/datasets_tab.js
-159 ferrum_gui/ui/tabs/serve_tab.js
-185 ferrum_gui/ui/tabs/train_tab.js

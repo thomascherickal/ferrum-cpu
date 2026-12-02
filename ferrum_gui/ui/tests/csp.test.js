@@ -34,9 +34,12 @@ for (const f of sources) {
   assert.ok(!/\beval\s*\(|new Function\s*\(/.test(js), `${f}: eval`);
   assert.ok(!/document\.write|insertAdjacentHTML|outerHTML\s*=/.test(js), `${f}: raw HTML insertion`);
 }
-// The tooltip module may only use innerHTML-free rendering.
-assert.ok(!/innerHTML/.test(fs.readFileSync(path.join(ui, "core", "tooltip.js"), "utf8").replace(/\/\/.*$/gm, "")), "tooltip.js uses innerHTML");
-assert.ok(!/innerHTML/.test(fs.readFileSync(path.join(ui, "core", "live.js"), "utf8").replace(/\/\/.*$/gm, "")), "live.js uses innerHTML");
+// The tooltip module may only use innerHTML-free rendering (tooltip.js, live.js and their parts).
+const noHtml = sources.filter((f) => /^core\/(tooltip|live)(_\w+)?\.js$/.test(f));
+assert.ok(noHtml.length >= 2, `only ${noHtml.length} tooltip/live scripts found`);
+for (const f of noHtml) {
+  assert.ok(!/innerHTML/.test(fs.readFileSync(path.join(ui, f), "utf8").replace(/\/\/.*$/gm, "")), `${f} uses innerHTML`);
+}
 
 const conf = JSON.parse(fs.readFileSync(path.join(root, "tauri.conf.json"), "utf8"));
 const csp = conf.app.security.csp;

@@ -12,7 +12,7 @@ one, and the test that keeps the rule.
 ## 1. Using them
 
 - **Mouse.** Rest the pointer on an element. The tip appears after 350 ms
-  (`HOVER_MS` in `ferrum_gui/ui/core/tooltip.js`) and goes when the pointer leaves.
+  (`HOVER_MS` in `ferrum_gui/ui/core/tooltip_content.js`, re-exported by `tooltip.js`) and goes when the pointer leaves.
   Hovering the text label of a field shows the field's tip.
 - **Keyboard.** Tab to a control and its tip shows at once. It hides on blur.
   The two logs (`#termOut`, `#svLog`) can also be focused, so they show their tip
@@ -67,7 +67,7 @@ Controls created at runtime use the same two paths:
 
 - The catalog's Download buttons set `data-help="dsCatalogDownload"`.
 - The *Show full message* and *Copy details* buttons of an error line set a
-  `data-tip` (`ERR_TIPS` in `common.js`).
+  `data-tip` (`ERR_TIPS` in `common_errline.js`, re-exported by `common.js`).
 - In both cases the module then calls `live.attach(button)` through `getLive()`.
 
 Content rendered into a container is covered by the container's tip. That
@@ -128,7 +128,7 @@ The test also checks five more things:
 - No element uses `title`.
 - The controls built at runtime have tips of at least 30 words: the catalog's
   Download buttons (help entry `dsCatalogDownload`) and the two error-line
-  buttons (`ERR_TIPS` in `common.js`). No other tab module creates a control.
+  buttons (`ERR_TIPS` in `common_errline.js`). No other tab module creates a control.
 - The real page passes. On 2026-11-03 that was 352 elements with their own
   tip: 227 controls and 124 `data-tip` elements, 12 of them the hint
   paragraphs.
@@ -144,7 +144,8 @@ rules as above); `svForce` ends in `Force`, so settings never remember it.
 
 ## 5. Tests that cover the component
 
-- `ui/tests/tooltip.test.js` covers:
+- `ui/tests/tooltip.test.js`, a driver plus `tooltip_dom.test.js` and
+  `tooltip_dialog.test.js` set up by `tooltip_harness.js`, covers:
   - placement, as a pure function;
   - hover delay with a fake timer;
   - focus showing the tip at once;
@@ -154,8 +155,9 @@ rules as above); `svForce` ends in `Force`, so settings never remember it.
   - dialogs;
   - `wordCount`, `contentFromTip` (with and without live text) and the
     title-less bubble.
-- `ui/tests/app_flows.test.js` runs the real `app.js` on the real page (stub DOM). It
-  checks four flows:
+- `ui/tests/app_flows.test.js` runs the real `app.js` on the real page (stub DOM); it is a
+  driver plus `app_flows_*.test.js` topic parts set up by `app_flows_harness.js`, and
+  `app_flows_tooltips.test.js` checks four flows:
   - hovering a tab shows its help tip;
   - hovering a heading shows its `data-tip` as written, with the same text for
     screen readers;

@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `09c8184 (2026-12-02)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `79b60fc (2026-12-02)`_
 
 ### Repository & Codebase Overview
 
@@ -338,8 +338,8 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **97,752** lines (120,418 total across 1,607 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **71,340** pure code lines | 1385 Rust files (84,805 total physical lines) |
+| **Total Tracked Code Lines** | **98,035** lines (120,790 total across 1,623 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **71,365** pure code lines | 1386 Rust files (84,833 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -352,17 +352,17 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1385 | 68,951 | 10,046 | 5,808 | 84,805 | 70.5% |
-| **Markdown (.md)** | 36 | 12,418 | 1,477 | 3,127 | 17,022 | 12.7% |
-| **JavaScript (.js)** | 118 | 7,656 | 826 | 584 | 9,066 | 7.8% |
+| **Rust (.rs)** | 1386 | 68,975 | 10,049 | 5,809 | 84,833 | 70.4% |
+| **Markdown (.md)** | 38 | 12,519 | 1,489 | 3,153 | 17,161 | 12.8% |
+| **JavaScript (.js)** | 131 | 7,801 | 855 | 601 | 9,257 | 8.0% |
 | **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.3% |
 | **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.1% |
-| **Shell (.sh)** | 15 | 617 | 145 | 108 | 870 | 0.6% |
-| **HTML (.html)** | 2 | 825 | 0 | 34 | 859 | 0.8% |
+| **HTML (.html)** | 2 | 838 | 0 | 34 | 872 | 0.9% |
+| **Shell (.sh)** | 15 | 617 | 146 | 108 | 871 | 0.6% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,607** | **97,752** | **12,639** | **10,027** | **120,418** | **100.0%** |
+| **Total Repository** | **1,623** | **98,035** | **12,684** | **10,071** | **120,790** | **100.0%** |
 
 ### Rust Crate Breakdown
 
@@ -373,8 +373,8 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 | **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`) | 87 | 4,634 | 337 | 395 | 5,366 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker | 29 | 1,230 | 186 | 134 | 1,550 | **0** (`forbid`) |
 | **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 246 | 13,291 | 1,256 | 992 | 15,539 | **0** (`forbid`) |
-| **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 89 | 4,319 | 365 | 388 | 5,072 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **1385** | **71,340** | **7,657** | **5,808** | **84,805** | **0** |
+| **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 90 | 4,344 | 367 | 389 | 5,100 | **0** (`forbid`) |
+| **Total Rust** | **Workspace & GUI** | **1386** | **71,365** | **7,659** | **5,809** | **84,833** | **0** |
 
 ### Test Coverage & Verification
 
