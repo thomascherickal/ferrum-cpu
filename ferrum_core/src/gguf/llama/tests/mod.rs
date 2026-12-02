@@ -25,3 +25,4 @@ mod part_c;
 mod part_d;
 mod part_e;
 mod part_f;
+mod part_g;

@@ -1,4 +1,2 @@
 # AGENTS.md rule 22 ratchet: files over 100 lines on 2026-11-30, with their length then.
 # A listed file may shrink but never grow; remove it once it is at or under 100 lines.
-148 ferrum_core/src/gguf/llama/mod.rs
-168 ferrum_core/src/slm/training_loop/mod.rs
