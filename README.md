@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Commit: `c869271 (2026-11-30)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `d6285ef (2026-11-30)`_
 
 ### Repository & Codebase Overview
 
@@ -338,8 +338,8 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **96,013** lines (118,113 total across 1,369 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **69,877** pure code lines | 1193 Rust files (82,966 total physical lines) |
+| **Total Tracked Code Lines** | **91,761** lines (114,007 total across 1,425 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **70,411** pure code lines | 1260 Rust files (83,643 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -352,29 +352,29 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-11-30 · Com
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1193 | 67,508 | 9,810 | 5,648 | 82,966 | 70.3% |
-| **Markdown (.md)** | 33 | 12,341 | 1,460 | 3,106 | 16,907 | 12.9% |
-| **JavaScript (.js)** | 76 | 7,442 | 743 | 553 | 8,738 | 7.8% |
-| **JSON (.json)** | 17 | 5,205 | 0 | 0 | 5,205 | 5.4% |
+| **Rust (.rs)** | 1260 | 68,028 | 9,922 | 5,693 | 83,643 | 74.1% |
+| **Markdown (.md)** | 32 | 12,314 | 1,454 | 3,101 | 16,869 | 13.4% |
+| **JavaScript (.js)** | 76 | 7,442 | 743 | 553 | 8,738 | 8.1% |
 | **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.2% |
 | **HTML (.html)** | 2 | 825 | 0 | 34 | 859 | 0.9% |
 | **Shell (.sh)** | 10 | 594 | 128 | 107 | 829 | 0.6% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
-| **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
+| **JSON (.json)** | 7 | 460 | 0 | 0 | 460 | 0.5% |
+| **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.3% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,369** | **96,013** | **12,286** | **9,814** | **118,113** | **100.0%** |
+| **Total Repository** | **1,425** | **91,761** | **12,392** | **9,854** | **114,007** | **100.0%** |
 
 ### Rust Crate Breakdown
 
 | Crate Name | Purpose / Role | Files | Code Lines | Comments | Blank Lines | Total Lines | Unsafe Blocks |
 |---|---|---|---|---|---|---|---|
-| **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE | 605 | 33,394 | 4,522 | 2,807 | 40,723 | **0** (`forbid`) |
+| **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE | 672 | 33,928 | 4,620 | 2,852 | 41,400 | **0** (`forbid`) |
 | **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, finetune | 225 | 13,510 | 858 | 1,015 | 15,383 | **0** (`forbid`) |
 | **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`) | 87 | 4,634 | 337 | 395 | 5,366 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker | 22 | 1,206 | 184 | 133 | 1,523 | **0** (`forbid`) |
 | **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 172 | 12,842 | 1,177 | 915 | 14,934 | **0** (`forbid`) |
 | **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 82 | 4,291 | 363 | 383 | 5,037 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **1193** | **69,877** | **7,441** | **5,648** | **82,966** | **0** |
+| **Total Rust** | **Workspace & GUI** | **1260** | **70,411** | **7,539** | **5,693** | **83,643** | **0** |
 
 ### Test Coverage & Verification
 

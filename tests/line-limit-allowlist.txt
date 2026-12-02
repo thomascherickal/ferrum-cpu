@@ -1,18 +1,7 @@
 # AGENTS.md rule 22 ratchet: files over 100 lines on 2026-11-30, with their length then.
 # A listed file may shrink but never grow; remove it once it is at or under 100 lines.
-311 ferrum_core/benches/gemm.rs
-353 ferrum_core/src/gguf/llama/mod.rs
-420 ferrum_core/src/gguf/test_support.rs
-453 ferrum_core/src/gguf_tokenizer/mod.rs
-221 ferrum_core/src/gguf_write/llama/mod.rs
-184 ferrum_core/src/gguf_write/test_support.rs
-551 ferrum_core/src/layer/transformer/mod.rs
-238 ferrum_core/src/llm_train/finetune/mod.rs
-400 ferrum_core/src/meta/mod.rs
-445 ferrum_core/src/slm/stream/mod.rs
-325 ferrum_core/src/slm/training_loop/mod.rs
-249 ferrum_core/src/tokenizer/train/mod.rs
-196 ferrum_core/src/train_transformer/threaded/mod.rs
+148 ferrum_core/src/gguf/llama/mod.rs
+168 ferrum_core/src/slm/training_loop/mod.rs
 197 ferrum_gui/src/commands/export/mod.rs
 344 ferrum_gui/src/commands/finetune/mod.rs
 435 ferrum_gui/src/commands/gguf/mod.rs
