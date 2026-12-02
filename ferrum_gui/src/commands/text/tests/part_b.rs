@@ -73,5 +73,5 @@ fn fetch_text_returns_the_body_up_to_the_cap_and_refuses_failures() {
     assert!(fetch_text(&url, 8, &mut Progress::silent())
         .unwrap_err()
         .starts_with("download failed:"));
-    // The command itself (8 MiB default, events) is driven through IPC in `ipc_tests.rs`.
+    // The command itself (8 MiB default, events) is driven through IPC in `ipc_tests/`.
 }

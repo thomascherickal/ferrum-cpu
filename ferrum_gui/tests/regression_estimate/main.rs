@@ -3,7 +3,7 @@
 //! on a floor of 10 ms because milliseconds are noise); it exists to catch an
 //! order-of-magnitude mistake in a constant or a formula, not to benchmark.
 
-#[path = "../../src/test_support.rs"]
+#[path = "../../src/test_support/mod.rs"]
 mod test_support;
 
 use ferrum_core::{

@@ -6,10 +6,7 @@
 344 ferrum_gui/src/commands/finetune/mod.rs
 435 ferrum_gui/src/commands/gguf/mod.rs
 406 ferrum_gui/src/commands/train/mod.rs
-714 ferrum_gui/src/ipc_errors.rs
-1317 ferrum_gui/src/ipc_tests.rs
 909 ferrum_gui/src/sizing/estimate.rs
-308 ferrum_gui/src/test_support.rs
 180 ferrum_gui/ui/core/common.js
 182 ferrum_gui/ui/core/live.js
 144 ferrum_gui/ui/core/settings.js

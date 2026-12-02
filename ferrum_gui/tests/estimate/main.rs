@@ -1,7 +1,7 @@
 //! Integration tests for `estimate_job`'s window-free core: real files, the
 //! live hardware, tiny models. No display or Tauri runtime needed.
 
-#[path = "../../src/test_support.rs"]
+#[path = "../../src/test_support/mod.rs"]
 mod test_support;
 
 use ferrum_core::{GenerativeSLM, Rng, TransformerConfig};

@@ -40,7 +40,7 @@ async function start(overrides, opts = {}) {
 }
 
 // The exact `params` objects each flow sent; pinned to ui/tests/command_params.fixture.json,
-// which src/commands.rs-side tests (ipc_tests.rs) deserialize into the Rust types.
+// which src/commands.rs-side tests (ipc_tests/) deserialize into the Rust types.
 const captured = {};
 
 const TRAINED = { modelPath: "/m/out.gguf", method: "transformer", seconds: 1.5, finalLoss: 2.25, inputDim: 8, outputDim: 300, tokenizer: "byte-level BPE", layers: 5, bytes: 999 };
