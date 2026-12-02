@@ -2,61 +2,7 @@
 // Run with: node ui/tests/mode.test.js
 "use strict";
 const assert = require("node:assert");
-const { Document } = require("./testdom.js");
-const Mode = require("../core/mode.js");
-
-function makeEnv(initialStore = {}) {
-  const doc = new Document();
-  const store = { ...initialStore };
-  const storage = {
-    getItem: (k) => (k in store ? store[k] : null),
-    setItem: (k, v) => { store[k] = String(v); },
-  };
-
-  const sel = doc.createElement("select");
-  sel.id = "uiMode";
-  for (const v of ["beginner", "expert"]) {
-    const opt = doc.createElement("option");
-    opt.setAttribute("value", v);
-    sel.appendChild(opt);
-  }
-  doc.body.appendChild(sel);
-
-  const tabDs = doc.createElement("button");
-  tabDs.id = "tab-datasets";
-  tabDs.className = "tab active";
-  tabDs.addEventListener("click", () => {
-    doc.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    tabDs.classList.add("active");
-  });
-  doc.body.appendChild(tabDs);
-
-  const tabFt = doc.createElement("button");
-  tabFt.id = "tab-finetune";
-  tabFt.className = "tab adv-only";
-  tabFt.addEventListener("click", () => {
-    doc.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    tabFt.classList.add("active");
-  });
-  doc.body.appendChild(tabFt);
-
-  const term = doc.createElement("section");
-  term.id = "terminal";
-  const btnLog = doc.createElement("button");
-  btnLog.id = "btnToggleLog";
-  term.appendChild(btnLog);
-  doc.body.appendChild(term);
-
-  for (const id of ["trContext", "trEmbed", "trHeads", "trBlocks", "trHidden", "trVocab", "trBatch", "trEpochs", "trLr"]) {
-    const inp = doc.createElement("input");
-    inp.id = id;
-    doc.body.appendChild(inp);
-  }
-
-  const $ = (id) => doc.getElementById(id);
-  const mode = Mode.create({ $, doc, getStorage: () => storage });
-  return { doc, $, store, mode };
-}
+const { Document, Mode, makeEnv } = require("./mode_harness.js");
 
 // 1. Default initialization is beginner mode and collapses log dock
 {
@@ -128,46 +74,3 @@ function makeEnv(initialStore = {}) {
   mode.setMode("expert");
   assert.strictEqual(mode.getMode(), "expert");
 }
-
-// 6. Presets populate Train fields and reject unknown presets
-{
-  const { doc, $, mode } = makeEnv();
-  assert.strictEqual(mode.applyPreset("small"), true);
-  assert.strictEqual($("trContext").value, "128");
-  assert.strictEqual($("trEmbed").value, "128");
-  assert.strictEqual($("trHeads").value, "4");
-  assert.strictEqual($("trBlocks").value, "4");
-  assert.strictEqual($("trHidden").value, "512");
-  assert.strictEqual($("trVocab").value, "2048");
-  assert.strictEqual(mode.applyPreset("medium"), true);
-  assert.strictEqual($("trEmbed").value, "256");
-  assert.strictEqual(mode.applyPreset("tiny"), true);
-  assert.strictEqual($("trEmbed").value, "64");
-  assert.strictEqual(mode.applyPreset("unknown"), false);
-  assert.strictEqual(Mode.applyPreset(null, "tiny"), false);
-}
-
-// 6b. The presets are the CLI's (slm_cli/src/preset.rs): sizes and LR only
-{
-  const want = {
-    tiny: [64, 64, 4, 2, 256, 512, 0.01],
-    small: [128, 128, 4, 4, 512, 2048, 0.003],
-    medium: [256, 256, 8, 6, 1024, 4096, 0.001],
-  };
-  const ids = ["trContext", "trEmbed", "trHeads", "trBlocks", "trHidden", "trVocab", "trLr"];
-  for (const [name, vals] of Object.entries(want)) {
-    assert.deepStrictEqual(Object.keys(Mode.PRESETS[name]), ids, name);
-    assert.deepStrictEqual(ids.map((i) => Mode.PRESETS[name][i]), vals, name);
-  }
-}
-
-// 7. Tooltip cards follow the mode (plan Task 4)
-{
-  const { contentFromHelp } = require("../core/tooltip.js");
-  const { HELP } = require("../core/help.js");
-  const labels = (m) => contentFromHelp(HELP.trEpochs, m).sections.map((s) => s.label);
-  assert.deepStrictEqual(labels("beginner"), ["New to AI?", "What it is"]);
-  assert.deepStrictEqual(labels("expert"), ["What it is", "How it works"]);
-  assert.deepStrictEqual(labels(undefined), ["What it is", "How it works"]);
-}
-

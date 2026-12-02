@@ -9,12 +9,3 @@
 210 ferrum_gui/ui/tabs/datasets_tab.js
 159 ferrum_gui/ui/tabs/serve_tab.js
 185 ferrum_gui/ui/tabs/train_tab.js
-164 ferrum_gui/ui/tests/a11y.test.js
-1257 ferrum_gui/ui/tests/app_flows.test.js
-153 ferrum_gui/ui/tests/error_paths.test.js
-160 ferrum_gui/ui/tests/errors.test.js
-338 ferrum_gui/ui/tests/live.test.js
-173 ferrum_gui/ui/tests/mode.test.js
-272 ferrum_gui/ui/tests/settings.test.js
-177 ferrum_gui/ui/tests/testdom.js
-256 ferrum_gui/ui/tests/tooltip.test.js

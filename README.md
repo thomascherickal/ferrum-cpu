@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `dba3ab5 (2026-12-02)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `09c8184 (2026-12-02)`_
 
 ### Repository & Codebase Overview
 
@@ -338,7 +338,7 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **97,524** lines (120,068 total across 1,566 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Total Tracked Code Lines** | **97,752** lines (120,418 total across 1,607 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
 | **Rust Codebase Volume** | **71,340** pure code lines | 1385 Rust files (84,805 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
@@ -352,17 +352,17 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1385 | 68,951 | 10,046 | 5,808 | 84,805 | 70.7% |
-| **Markdown (.md)** | 35 | 12,395 | 1,471 | 3,119 | 16,985 | 12.7% |
-| **JavaScript (.js)** | 78 | 7,451 | 747 | 555 | 8,753 | 7.6% |
+| **Rust (.rs)** | 1385 | 68,951 | 10,046 | 5,808 | 84,805 | 70.5% |
+| **Markdown (.md)** | 36 | 12,418 | 1,477 | 3,127 | 17,022 | 12.7% |
+| **JavaScript (.js)** | 118 | 7,656 | 826 | 584 | 9,066 | 7.8% |
 | **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.3% |
-| **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.2% |
+| **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.1% |
 | **Shell (.sh)** | 15 | 617 | 145 | 108 | 870 | 0.6% |
 | **HTML (.html)** | 2 | 825 | 0 | 34 | 859 | 0.8% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,566** | **97,524** | **12,554** | **9,990** | **120,068** | **100.0%** |
+| **Total Repository** | **1,607** | **97,752** | **12,639** | **10,027** | **120,418** | **100.0%** |
 
 ### Rust Crate Breakdown
 
