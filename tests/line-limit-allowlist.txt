@@ -26,15 +26,3 @@
 272 ferrum_gui/ui/tests/settings.test.js
 177 ferrum_gui/ui/tests/testdom.js
 256 ferrum_gui/ui/tests/tooltip.test.js
-342 scripts/update_metrics.sh
-277 slm_cli/src/finetune/mod.rs
-346 slm_cli/src/main.rs
-387 slm_cli/src/prepare/mod.rs
-240 slm_cli/src/run_gguf/mod.rs
-420 slm_cli/src/train/mod.rs
-251 slm_cli/tests/common/mod.rs
-147 slm_wasm/demo/demo.test.js
-269 slm_wasm/src/lib.rs
-158 slm_wasm/tests/node.rs
-109 tests/tests/test_gguf_export/support.rs
-349 tests/tests/test_hostile_inputs/support.rs
