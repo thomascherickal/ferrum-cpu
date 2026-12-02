@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `79b60fc (2026-12-02)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `e5c6131 (2026-12-02)`_
 
 ### Repository & Codebase Overview
 
@@ -338,7 +338,7 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **98,035** lines (120,790 total across 1,623 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Total Tracked Code Lines** | **98,044** lines (120,799 total across 1,623 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
 | **Rust Codebase Volume** | **71,365** pure code lines | 1386 Rust files (84,833 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
@@ -353,7 +353,7 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
 | **Rust (.rs)** | 1386 | 68,975 | 10,049 | 5,809 | 84,833 | 70.4% |
-| **Markdown (.md)** | 38 | 12,519 | 1,489 | 3,153 | 17,161 | 12.8% |
+| **Markdown (.md)** | 38 | 12,528 | 1,489 | 3,153 | 17,170 | 12.8% |
 | **JavaScript (.js)** | 131 | 7,801 | 855 | 601 | 9,257 | 8.0% |
 | **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.3% |
 | **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.1% |
@@ -362,7 +362,7 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,623** | **98,035** | **12,684** | **10,071** | **120,790** | **100.0%** |
+| **Total Repository** | **1,623** | **98,044** | **12,684** | **10,071** | **120,799** | **100.0%** |
 
 ### Rust Crate Breakdown
 

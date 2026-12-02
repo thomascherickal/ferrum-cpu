@@ -424,7 +424,7 @@ cargo tauri build --bundles appimage,deb  # what .github/workflows/release.yml r
 for f in $(find ui -name '*.js'); do node --check "$f" || exit 1; done && for t in ui/tests/*.test.js; do node "$t" || exit 1; done
 ```
 
-After changing what `live.js` or a tab module (`*_tab.js`) sends to the backend, refresh the pinned
+After changing what `live.js` (its `live_params.js` and `live_estimate.js` parts) or a tab module (`*_tab.js` and its parts, e.g. `train_params.js`, `serve_form.js`) sends to the backend, refresh the pinned
 arguments with `UPDATE_FIXTURE=1 node ui/tests/live.test.js` and
 `UPDATE_FIXTURE=1 node ui/tests/app_flows.test.js`; `cargo test` then checks them against
 the Rust types. `cargo test` also needs no display (Tauri's mock runtime).
