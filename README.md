@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `63111e8 (2026-12-02)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Commit: `dba3ab5 (2026-12-02)`_
 
 ### Repository & Codebase Overview
 
@@ -338,8 +338,8 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **97,302** lines (119,782 total across 1,532 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **71,143** pure code lines | 1352 Rust files (84,557 total physical lines) |
+| **Total Tracked Code Lines** | **97,524** lines (120,068 total across 1,566 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **71,340** pure code lines | 1385 Rust files (84,805 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
@@ -352,9 +352,9 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1352 | 68,754 | 10,020 | 5,783 | 84,557 | 70.7% |
-| **Markdown (.md)** | 34 | 12,370 | 1,465 | 3,112 | 16,947 | 12.7% |
-| **JavaScript (.js)** | 78 | 7,451 | 747 | 555 | 8,753 | 7.7% |
+| **Rust (.rs)** | 1385 | 68,951 | 10,046 | 5,808 | 84,805 | 70.7% |
+| **Markdown (.md)** | 35 | 12,395 | 1,471 | 3,119 | 16,985 | 12.7% |
+| **JavaScript (.js)** | 78 | 7,451 | 747 | 555 | 8,753 | 7.6% |
 | **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.3% |
 | **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.2% |
 | **Shell (.sh)** | 15 | 617 | 145 | 108 | 870 | 0.6% |
@@ -362,7 +362,7 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
 | **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,532** | **97,302** | **12,522** | **9,958** | **119,782** | **100.0%** |
+| **Total Repository** | **1,566** | **97,524** | **12,554** | **9,990** | **120,068** | **100.0%** |
 
 ### Rust Crate Breakdown
 
@@ -372,9 +372,9 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-02 · Com
 | **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, finetune | 262 | 13,938 | 893 | 1,047 | 15,878 | **0** (`forbid`) |
 | **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`) | 87 | 4,634 | 337 | 395 | 5,366 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker | 29 | 1,230 | 186 | 134 | 1,550 | **0** (`forbid`) |
-| **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 213 | 13,094 | 1,230 | 967 | 15,291 | **0** (`forbid`) |
+| **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 246 | 13,291 | 1,256 | 992 | 15,539 | **0** (`forbid`) |
 | **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 89 | 4,319 | 365 | 388 | 5,072 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **1352** | **71,143** | **7,631** | **5,783** | **84,557** | **0** |
+| **Total Rust** | **Workspace & GUI** | **1385** | **71,340** | **7,657** | **5,808** | **84,805** | **0** |
 
 ### Test Coverage & Verification
 

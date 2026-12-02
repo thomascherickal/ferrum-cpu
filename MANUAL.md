@@ -2184,7 +2184,7 @@ form values and the live hardware into an *estimate*: a time with a low-high
 range, the peak RAM, the RAM the app allows for that job, and whether it fits.
 The model is first-principles and every constant comes from a measurement on
 the reference machine (11th Gen Core i5-1135G7, 4 cores / 8 threads, release
-build), listed in the comments of `src/sizing/estimate.rs`:
+build), listed in the comments of `src/sizing/estimate/part_a.rs` and `part_b.rs`:
 
 - **Training** costs about `6*M + 12*L*T*C` FLOPs per token (M = matmul
   parameters, L blocks, T context, C width) at a rate fitted to the four rows
@@ -2372,7 +2372,7 @@ ui/tests/         the *.test.js files run with plain `node` (the tab modules are
 src/lib.rs        Tauri builder, shared state, verbose → event sink, command registry; re-exports only estimate, estimate_cmd and hardware
 src/commands/     #[tauri::command]s calling ferrum_core directly, one file per area: mod.rs (re-exports, shared helpers), text.rs (download, clean, save, read), train.rs, generate.rs, gguf.rs (model_info, gguf_info, run_gguf), guard.rs (quant parsing and the RAM-guard estimates), finetune.rs, export.rs, system.rs; each with its tests
 src/evaluate.rs   the Evaluate tab: Ferrum models and imported GGUFs, the `eval --json` numbers
-src/sizing/       hardware.rs (hardware_info: CPU, RAM and GPU detection, pure parsers tested with fixtures), estimate.rs + estimate/tests.rs (pure time/RAM estimates per button, the cost model), estimate_cmd.rs (resolves files and serves estimate_job), preflight.rs (the Train tab's pre-flight panel: parameter count, peak RAM, llama.cpp verdict), capable.rs (machine micro-benchmark + capability bounds)
+src/sizing/       hardware.rs (hardware_info: CPU, RAM and GPU detection, pure parsers tested with fixtures), estimate/ (pure time/RAM estimates per button, the cost model; tests in estimate/tests/), estimate_cmd.rs (resolves files and serves estimate_job), preflight.rs (the Train tab's pre-flight panel: parameter count, peak RAM, llama.cpp verdict), capable.rs (machine micro-benchmark + capability bounds)
 src/data/         datasets/ (corpus catalog + HTTP / Hugging Face / Kaggle downloads), prepare.rs (the Prepare tab: `prepare_dataset` over `slm_cli::prepare`, progress events, cancel), tokenize.rs (Tokenize corpus: `tokenize_corpus` over `slm_cli::tokenize`; `train_slm` itself accepts a token file)
 src/serving/      serve.rs (the Serve tab: `serve_start` / `serve_stop` / `serve_status` over `slm_server::bind`, the HTTP server runs in-process, `serve-log` events), runtime_export.rs (the Export tab's Ollama / LM Studio block over `slm_cli::runtime_export`)
 src/infra/        error.rs (CmdError {code, message, hint} and the blocking-task helper), jobs.rs (one running slot per kind of long job + the cancel_job command), paths.rs (validation of every file path the webview sends: no empty / NUL / over-long paths, no /dev /proc /sys, no directory or FIFO as a file), http.rs (the one HTTP client every download uses), progress.rs (throttled `download-progress` and Clean progress events)
