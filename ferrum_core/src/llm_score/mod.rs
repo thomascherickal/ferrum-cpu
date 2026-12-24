@@ -49,15 +49,9 @@ impl LlamaModel {
         Ok(())
     }
 
-    /// Score `ids` with sliding windows of `window` tokens (at most the model's context
-    /// length). Every token except the first is scored; to score the first one too, put the
-    /// model's BOS token in front, as the tokenizer's `prefix_bos` does for generation.
-    ///
-    /// Window semantics (identical to `GenerativeSLM::score_rolling`): the first window starts at
-    /// token 0; every later window starts `window / 2` tokens before its first unscored token,
-    /// so each token is scored exactly once, with at least `window / 2` tokens of history (the
-    /// whole prefix while it fits). A text that fits one window is a single forward pass. Unlike
-    /// the native scorer there is no probability floor: the log-softmax is exact.
+    /// Score `ids` with sliding windows of `window` tokens (at most `context_len`).
+    /// Every token except the first is scored; each later window starts `window / 2`
+    /// tokens before its first unscored token, matching `GenerativeSLM::score_rolling`.
     pub fn score_rolling(&self, ids: &[usize], window: usize) -> Result<LlamaScore> {
         self.check_window(window)?;
         if ids.len() < 2 {
@@ -68,11 +62,9 @@ impl LlamaModel {
         self.score_from(ids, 1, window).map(|(score, _)| score)
     }
 
-    /// Score `ids[from..]` given everything before it (a loglikelihood of a continuation),
-    /// with the windows of [`LlamaModel::score_rolling`] (which is `score_from(ids, 1, ..)`),
-    /// and say whether every scored token was the model's argmax (the first one on ties).
-    /// Nothing to score (`from >= ids.len()`) is a zero score; `from` 0 counts as 1, since
-    /// the first token has nothing to condition on.
+    /// Score `ids[from..]` given everything before it (continuation log-likelihood),
+    /// using [`LlamaModel::score_rolling`] windows, and report whether every scored
+    /// token was argmax. `from >= ids.len()` gives zero; `from == 0` counts as 1.
     pub fn score_from(
         &self,
         ids: &[usize],
@@ -81,11 +73,16 @@ impl LlamaModel {
     ) -> Result<(LlamaScore, bool)> {
         self.check_window(window)?;
         let (mut logprob, mut n_tokens, mut greedy) = (0.0, 0, true);
+        let v = self.cfg.vocab_size;
         for (start, first, end) in plan_windows(ids.len(), window, from) {
             let input = &ids[start..(start + window).min(ids.len())];
             let logits = self.forward_tokens(input)?;
-            let v = self.cfg.vocab_size;
             for (target, &id) in ids.iter().enumerate().take(end).skip(first) {
+                if id >= v {
+                    return Err(InferError::DimMismatch(format!(
+                        "token {id} ≥ vocab_size {v}"
+                    )));
+                }
                 let row = &logits.data[(target - 1 - start) * v..(target - start) * v];
                 logprob += log_prob(row, id);
                 n_tokens += 1;

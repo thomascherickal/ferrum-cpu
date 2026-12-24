@@ -60,3 +60,28 @@ fn cache_clear_resets_state() {
 fn rmsnorm_reports_its_width() {
     assert_eq!(RmsNorm::new(vec![1.0; 3], 1e-5).dim(), 3);
 }
+
+#[test]
+fn forward_one_and_score_from_and_attention_reject_bad_bounds() {
+    let model = tiny_model();
+    assert!(model.forward_one(1, &mut LlamaCache::new(0)).is_err());
+    assert!(model
+        .score_from(&[0, 1, model.cfg.vocab_size], 1, 2)
+        .is_err());
+    let l = Linear::without_bias(1, 1, vec![1.0]).unwrap();
+    let bad = |nh, hd| {
+        Attention::new(
+            l.clone(),
+            l.clone(),
+            l.clone(),
+            l.clone(),
+            nh,
+            1,
+            hd,
+            hd,
+            1e4,
+            RopeType::Norm,
+        )
+    };
+    assert!(bad(0, 2).is_err() && bad(1, 0).is_err());
+}

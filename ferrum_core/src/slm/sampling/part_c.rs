@@ -8,16 +8,21 @@ pub(crate) fn sample_with_params(
 ) -> usize {
     let n = logits.len();
 
-    // 1. Repetition penalty on the raw logits of already-seen tokens.
+    // 1. Repetition penalty on the raw logits of already-seen unique tokens.
     let mut work: Vec<f32> = logits.to_vec();
     if (params.repetition_penalty - 1.0).abs() > f32::EPSILON && params.repetition_penalty > 0.0 {
+        let mut seen = vec![false; n];
         for &tok in recent {
-            if let Some(l) = work.get_mut(tok) {
-                *l = if *l > 0.0 {
-                    *l / params.repetition_penalty
-                } else {
-                    *l * params.repetition_penalty
-                };
+            if let Some(flag) = seen.get_mut(tok) {
+                if !*flag {
+                    *flag = true;
+                    let l = &mut work[tok];
+                    *l = if *l > 0.0 {
+                        *l / params.repetition_penalty
+                    } else {
+                        *l * params.repetition_penalty
+                    };
+                }
             }
         }
     }

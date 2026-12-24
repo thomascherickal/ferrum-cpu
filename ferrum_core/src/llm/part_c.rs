@@ -36,9 +36,9 @@ impl Attention {
         rope_base: f32,
         rope_type: RopeType,
     ) -> Result<Self> {
-        if n_kv_heads == 0 || !n_heads.is_multiple_of(n_kv_heads) {
+        if n_heads == 0 || n_kv_heads == 0 || head_dim == 0 || !n_heads.is_multiple_of(n_kv_heads) {
             return Err(InferError::DimMismatch(format!(
-                "n_heads {n_heads} must be a multiple of n_kv_heads {n_kv_heads}"
+                "n_heads {n_heads} and head_dim {head_dim} must be > 0 and n_heads a multiple of n_kv_heads {n_kv_heads}"
             )));
         }
         if rope_dim > head_dim || !rope_dim.is_multiple_of(2) {

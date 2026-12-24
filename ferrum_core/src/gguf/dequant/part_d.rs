@@ -51,7 +51,7 @@ pub(in super::super) fn dequant_q3_k(raw: &[u8], n: usize) -> Result<Vec<f32>> {
             scales[j + 8] = (sc[j] >> 4) as i8;
         }
         for j in 0..16 {
-            let hi = (sc[8 + j / 4] >> (2 * (j % 4))) & 3;
+            let hi = (sc[8 + j % 4] >> (2 * (j / 4))) & 3;
             scales[j] |= (hi << 4) as i8;
         }
         let mut is = 0usize;

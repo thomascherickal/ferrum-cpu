@@ -11,7 +11,11 @@ pub(super) fn epoch_serial<S: TokenSource>(
     replay: Option<(Rng, usize)>,
     on_step: &mut StepHook,
 ) -> Result<f32> {
+    use crate::error::InferError;
     use crate::loss::softmax_cross_entropy;
+    if batch_size == 0 {
+        return Err(InferError::DimMismatch("batch_size must be > 0".into()));
+    }
     let t = net.context_len();
     // Shuffle the epoch's windows once and draw minibatches without
     // replacement (T4), so an epoch visits every window exactly once.
@@ -44,14 +48,18 @@ pub(super) fn epoch_serial<S: TokenSource>(
         // RNG stream (and thus reproducibility) is untouched when dropout is off.
         let dropout = net.dropout;
         let drop_seed = if dropout > 0.0 { rng.next_u64() } else { 0 };
-        let (logits, cache) = net.forward_train(&input, dropout, drop_seed)?;
-        let (loss, dlogits) = softmax_cross_entropy(&logits, &targets)?;
-        check_loss_finite(loss, net.step_count() + 1)?;
-        net.zero_grad();
-        net.backward(&dlogits, &cache)?;
+        let res = (|| -> Result<f32> {
+            let (logits, cache) = net.forward_train(&input, dropout, drop_seed)?;
+            let (loss, dlogits) = softmax_cross_entropy(&logits, &targets)?;
+            check_loss_finite(loss, net.step_count() + 1)?;
+            net.zero_grad();
+            net.backward(&dlogits, &cache)?;
+            Ok(loss)
+        })();
         if let Some(snapshot) = &masters {
             net.restore_weights(snapshot);
         }
+        let loss = res?;
         // Sum the head gradient back into the shared embedding (T9).
         net.fold_tied_head_grad();
         net.finish_grads(loss);

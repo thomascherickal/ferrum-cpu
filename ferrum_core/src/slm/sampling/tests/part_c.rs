@@ -32,3 +32,18 @@ fn pick_by_mass_never_returns_a_zeroed_token() {
     // r = 0 must not pick a token with no mass.
     assert_eq!(pick_by_mass(&[0.0, 1.0], 0.0), 1);
 }
+
+#[test]
+fn repetition_penalty_applies_once_per_unique_token() {
+    // Regression: repeating token 0 in `recent` must not compound p^k.
+    let logits = [3.0f32, 2.0];
+    let p = SamplingParams {
+        temperature: 0.0,
+        repetition_penalty: 1.2,
+        ..SamplingParams::default()
+    };
+    assert_eq!(
+        sample_with_params(&logits, &p, &[0, 0, 0, 0], &mut Rng::new(0)),
+        0
+    );
+}

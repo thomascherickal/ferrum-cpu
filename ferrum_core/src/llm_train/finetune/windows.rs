@@ -46,28 +46,30 @@ impl LlamaTrainer {
             let results: Vec<Result<(f32, Vec<f32>)>> =
                 shard_grads(model_ref, windows, nshards, base_seed, dropout);
 
-            let mut summed: Option<Vec<f32>> = None;
-            let mut loss_total = 0.0f32;
-            for r in results {
-                let (loss, flat) = r?;
-                loss_total += loss;
-                match &mut summed {
-                    None => summed = Some(flat),
-                    Some(a) => {
-                        for (x, y) in a.iter_mut().zip(&flat) {
-                            *x += y;
+            let res = (|| -> Result<(f32, Vec<f32>)> {
+                let mut summed: Option<Vec<f32>> = None;
+                let mut loss_total = 0.0f32;
+                for r in results {
+                    let (loss, flat) = r?;
+                    loss_total += loss;
+                    match &mut summed {
+                        None => summed = Some(flat),
+                        Some(a) => {
+                            for (x, y) in a.iter_mut().zip(&flat) {
+                                *x += y;
+                            }
                         }
                     }
                 }
+                Ok((loss_total, summed.expect("at least one shard runs")))
+            })();
+            if let Some(snap) = &masters {
+                self.restore_weights(snap);
             }
-            let mut summed = summed.expect("at least one shard runs");
+            let (loss_total, mut summed) = res?;
             let inv_b = 1.0 / n as f32;
             for x in &mut summed {
                 *x *= inv_b;
-            }
-
-            if let Some(snap) = &masters {
-                self.restore_weights(snap);
             }
             self.grads.load_flat(&summed);
             self.apply_step();

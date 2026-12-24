@@ -60,8 +60,9 @@ fn spm_encode_greedy_longest_match() {
     kv_str_array(&mut kvs, "tokenizer.ggml.tokens", &toks);
     let g = tok_gguf(&kvs, 2);
     let tk = GgufTokenizer::from_gguf(&g).unwrap();
-    // "he" → dummy space → "▁he" (id 1).
+    // "he" → dummy space → "▁he" (id 1); empty string encodes to empty.
     assert_eq!(tk.encode("he"), vec![1]);
+    assert!(tk.encode("").is_empty());
 }
 
 #[test]

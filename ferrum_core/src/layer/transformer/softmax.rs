@@ -8,7 +8,7 @@ pub(super) fn causal_softmax(s: &mut [f32], t: usize, head_scale: f32) {
             let idx = i * t + j;
             s[idx] *= head_scale;
             if j > i {
-                s[idx] = -1e9; // Causal mask
+                s[idx] = f32::NEG_INFINITY; // Causal mask
             }
         }
     }

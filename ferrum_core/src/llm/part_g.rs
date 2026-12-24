@@ -44,6 +44,13 @@ impl LlamaModel {
     /// next-token logits and advancing the cache position. This is the
     /// O(context)/token decode path.
     pub fn forward_one(&self, token: usize, cache: &mut LlamaCache) -> Result<Vec<f32>> {
+        if cache.layers.len() != self.blocks.len() {
+            return Err(InferError::DimMismatch(format!(
+                "cache has {} layers, model has {}",
+                cache.layers.len(),
+                self.blocks.len()
+            )));
+        }
         let pos = cache.pos;
         let mut x = self.embed(token)?;
         for (li, block) in self.blocks.iter().enumerate() {

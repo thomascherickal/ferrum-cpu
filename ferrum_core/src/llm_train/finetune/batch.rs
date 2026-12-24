@@ -36,19 +36,22 @@ impl LlamaTrainer {
         };
 
         self.grads.clear();
-        let mut total = 0.0f32;
-        for (si, seq) in batch.iter().enumerate() {
-            let seed = base_seed.wrapping_add(si as u64 + 1);
-            let (loss, flat) = seq_grad_flat(&self.model, seq, dropout, seed)?;
-            self.grads.add_assign_flat(&flat);
-            total += loss;
-        }
-        let inv_b = 1.0 / batch.len() as f32;
-        self.grads.scale(inv_b);
-
+        let res = (|| -> Result<f32> {
+            let mut total = 0.0f32;
+            for (si, seq) in batch.iter().enumerate() {
+                let seed = base_seed.wrapping_add(si as u64 + 1);
+                let (loss, flat) = seq_grad_flat(&self.model, seq, dropout, seed)?;
+                self.grads.add_assign_flat(&flat);
+                total += loss;
+            }
+            Ok(total)
+        })();
         if let Some(snap) = &masters {
             self.restore_weights(snap);
         }
+        let total = res?;
+        let inv_b = 1.0 / batch.len() as f32;
+        self.grads.scale(inv_b);
         self.apply_step();
         Ok(total * inv_b)
     }

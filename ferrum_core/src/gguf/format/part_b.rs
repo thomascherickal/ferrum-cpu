@@ -49,6 +49,6 @@ pub(in super::super) fn align_up(x: usize, a: usize) -> usize {
     if a == 0 {
         x
     } else {
-        x.div_ceil(a) * a
+        x.div_ceil(a).saturating_mul(a)
     }
 }

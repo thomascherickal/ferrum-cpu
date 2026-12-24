@@ -4,6 +4,9 @@ use super::{GgufTokenizer, SPM_SPACE};
 
 impl GgufTokenizer {
     pub(super) fn encode_spm(&self, text: &str) -> Vec<usize> {
+        if text.is_empty() {
+            return Vec::new();
+        }
         // SentencePiece prepends a dummy space and renders spaces as ▁.
         let normalized: Vec<char> = format!(" {text}")
             .replace(' ', &SPM_SPACE.to_string())
