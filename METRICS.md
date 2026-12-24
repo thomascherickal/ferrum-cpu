@@ -1,6 +1,6 @@
 # Ferrum SLM Studio — Comprehensive Software & Repository Metrics Report
 
-_Generated: 2026-12-02 · Commit: `8391b73 (2026-12-02)` · Branch: `main` · Total Commits: 491_
+_Generated: 2026-12-24 · Commit: `088e0d0 (2026-12-02)` · Branch: `main` · Total Commits: 491_
 
 This report provides comprehensive software engineering metrics, source code breakdown, test coverage measurements, safety invariants, memory bounds, and architectural characteristics for the Ferrum SLM engine and GUI.
 
@@ -12,7 +12,7 @@ This report provides comprehensive software engineering metrics, source code bre
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **93,356** lines (116,077 total across 1,620 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Total Tracked Code Lines** | **98,077** lines (120,803 total across 1,624 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
 | **Rust Codebase Volume** | **71,588** pure code lines | 265 Rust files (85,095 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
 | **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
@@ -30,17 +30,17 @@ Metrics exclude generated artifacts (`target/`), dependencies (`node_modules/`, 
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1392 | 69,192 | 10,080 | 5,823 | 85,095 | 74.1% |
-| **Markdown (.md)** | 33 | 12,341 | 1,458 | 3,105 | 16,904 | 13.2% |
-| **JavaScript (.js)** | 131 | 7,801 | 855 | 601 | 9,257 | 8.4% |
-| **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.2% |
+| **Rust (.rs)** | 1392 | 69,192 | 10,080 | 5,823 | 85,095 | 70.5% |
+| **Markdown (.md)** | 33 | 12,344 | 1,461 | 3,107 | 16,912 | 12.6% |
+| **JavaScript (.js)** | 131 | 7,801 | 855 | 601 | 9,257 | 8.0% |
+| **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.3% |
+| **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.1% |
 | **HTML (.html)** | 2 | 838 | 0 | 34 | 872 | 0.9% |
-| **Shell (.sh)** | 15 | 617 | 146 | 108 | 871 | 0.7% |
+| **Shell (.sh)** | 15 | 617 | 146 | 108 | 871 | 0.6% |
 | **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
-| **JSON (.json)** | 9 | 469 | 0 | 0 | 469 | 0.5% |
-| **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.3% |
+| **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
 | **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,620** | **93,356** | **12,684** | **10,037** | **116,077** | **100.0%** |
+| **Total Repository** | **1,624** | **98,077** | **12,687** | **10,039** | **120,803** | **100.0%** |
 
 ---
 

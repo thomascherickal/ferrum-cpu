@@ -100,9 +100,11 @@ skills. When the user states a new rule, add it here.
    Never commit a half-done feature or a red tree, and never batch several
    finished features into one commit. Keep features modular: one concern per
    module and per commit, with a small public surface.
-2. **Run only one agent at a time.** No parallel subagents. Finish or stop the
-   running agent before launching the next. Before relaunching, check that an
-   agent is truly active (file mtimes, running processes); after a crash or
+2. **Unlimited agents allowed (2026-12-24).** Any number of agents, parallel
+   subagents, and multi-agent workflows may work in this project concurrently
+   (still coordinate builds per rule 4 so only one `cargo` command runs at a
+   time on this 15 GB machine). Before relaunching a stalled agent, check that
+   it is truly active (file mtimes, running processes); after a crash or
    restart launch a fresh agent with explicit state instead of resuming it.
    Tasks cut off when an agent stops are not dropped: relaunch them and finish
    them before starting new work.
@@ -222,12 +224,11 @@ skills. When the user states a new rule, add it here.
     behaviour calls for them. Say in the commit message which tiers a change
     added and why any tier was skipped.
 
-21. **Use only one agent (2026-11-30).** The main session does all the
-    work itself: planning, coding, reviewing, running the full suite, merging
-    and pushing. It spawns no subagents or helpers, and runs no multi-agent
-    workflows. This replaces the "one coordinator and one helper" rule of
-    2026-11-07. Where rules 2 and 17 mention dispatching or relaunching
-    agents, read them as applying to this one session.
+21. **Unlimited agents (2026-12-24).** There is no cap on the number of
+    agents working in this project; the main session may spawn parallel
+    subagents, helpers, and multi-agent workflows freely (superseding the
+    "Use only one agent" rule of 2026-11-30 and the earlier "one coordinator
+    and one helper" rule of 2026-11-07). Coordinate heavy builds per rule 4.
 
 22. **Template vs project rules (user decisions, 2026-11-30).** Where the
     template sections 1 to 7 at the top of this file clash with the project
