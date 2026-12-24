@@ -4,15 +4,15 @@ use super::*;
 fn only_ferrum_gpt2_models_are_accepted_and_the_refusal_comes_before_any_tool() {
     let d = tmp("refuse");
     let marker = d.join("ran");
-    let tool = fake(&d, "tool", &format!("touch {}", s(&marker)));
+    let ollama_bin = fake(&d, "ollama", &format!("touch {}", s(&marker)));
+    let lms_bin = fake(&d, "lms", &format!("touch {}", s(&marker)));
     let llama = header_gguf(&d, "llama.gguf", "llama", 64);
     let plain = header_gguf(&d, "plain.gguf", "ferrum", 64);
     for (model, want) in [
         (&llama, "Modelfile by hand (Manual 9.5)"),
         (&plain, "retrain with a BPE vocabulary"),
     ] {
-        for make in [ollama, lmstudio] {
-            let p = make(model, &tool);
+        for p in [ollama(model, &ollama_bin), lmstudio(model, &lms_bin)] {
             let e = do_preview(&p).unwrap_err();
             assert!(e.contains(want), "{e}");
             let e = do_export(&p, &|| false).unwrap_err();
@@ -46,7 +46,7 @@ fn only_ferrum_gpt2_models_are_accepted_and_the_refusal_comes_before_any_tool() 
         .unwrap();
         let path = d.join(format!("real{vocab}.gguf"));
         slm.save(&s(&path)).unwrap();
-        let r = do_preview(&ollama(&path, &tool));
+        let r = do_preview(&ollama(&path, &ollama_bin));
         if ok {
             let r = r.unwrap();
             assert!(r.modelfile.unwrap().contains("PARAMETER num_ctx 16"));

@@ -50,3 +50,25 @@ fn error_names_the_field() {
         .unwrap_err()
         .starts_with("model path:"));
 }
+
+#[test]
+fn rejects_parent_dir_on_output_and_dangling_forbidden_symlink() {
+    let d = tmp("guards");
+    let trav = d.join("../out.txt");
+    assert!(checked_path("p", trav.to_str().unwrap(), false)
+        .unwrap_err()
+        .contains("'..'"));
+    assert!(checked_dir("p", d.join("../newdir").to_str().unwrap())
+        .unwrap_err()
+        .contains("'..'"));
+    #[cfg(unix)]
+    {
+        let link = d.join("dangling_proc");
+        let _ = std::fs::remove_file(&link);
+        std::os::unix::fs::symlink("/proc/ferrum_no_such_entry", &link).unwrap();
+        for must_exist in [false, true] {
+            let e = checked_path("p", link.to_str().unwrap(), must_exist).unwrap_err();
+            assert!(e.contains("not allowed"), "{must_exist}: {e}");
+        }
+    }
+}

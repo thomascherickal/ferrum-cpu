@@ -8,6 +8,7 @@
 
     // ── Tabs: a tablist with roving tabindex; arrows, Home and End move and activate ──
     const tabs = bySel(".tab");
+    const isHidden = (t) => doc.body && doc.body.dataset && doc.body.dataset.mode === "beginner" && t.classList.contains("adv-only");
     tabs.forEach((btn) => {
       btn.addEventListener("click", () => {
         tabs.forEach((b) => {
@@ -20,8 +21,10 @@
         $("panel-" + btn.dataset.tab).classList.add("active");
       });
       btn.addEventListener("keydown", (e) => {
-        const i = global.FerrumA11y.nextTabIndex(e.key, tabs.indexOf(btn), tabs.length);
+        let i = global.FerrumA11y.nextTabIndex(e.key, tabs.indexOf(btn), tabs.length);
         if (i < 0) return;
+        const step = e.key === "ArrowLeft" || e.key === "End" ? -1 : 1;
+        for (let k = 0; k < tabs.length && isHidden(tabs[i]); k++) i = (i + step + tabs.length) % tabs.length;
         if (e.preventDefault) e.preventDefault();
         tabs[i].focus();
         tabs[i].click(); // so every click listener (pre-flight, estimates) sees the switch
@@ -30,8 +33,10 @@
 
     // ── File dialogs (Browse buttons) ──
     const asPath = (p) => (typeof p === "string" ? p : p.path || p);
-    // Open the dialog `kind` with `opts`, hand the result to `use`; no dialog means type the path.
-    // `folderKind` ("open" / "save" / "dir") names the remembered starting folder of the dialog.
+    const fireInput = (el) => {
+      if (typeof el.dispatchEvent === "function" && typeof Event === "function") el.dispatchEvent(new Event("input", { bubbles: true }));
+      else if (typeof el.dispatch === "function") el.dispatch("input");
+    };
     async function pick(kind, opts, folderKind, use) {
       if (!dialog) { toast("File dialog unavailable; type the path manually.", "info"); return; }
       try {
@@ -40,41 +45,38 @@
         if (picked) {
           use(picked);
           const first = Array.isArray(picked) ? picked[0] : picked;
-          // A chosen folder is its own start next time; for a file it is the folder it is in.
           if (first) settings.setFolder(folderKind, folderKind === "dir" ? asPath(first) : global.FerrumSettings.dirOf(asPath(first)));
         }
       } catch (e) { toast("dialog error: " + errText(e), "error"); }
     }
-    const pickOne = (kind, opts, folderKind) => (targetId) => pick(kind, opts, folderKind, (f) => { $(targetId).value = asPath(f); });
-    const pickOpen = pickOne("open", { multiple: false, directory: false }, "open");
-    const pickSave = pickOne("save", {}, "save");
-    const pickDir = pickOne("open", { multiple: false, directory: true }, "dir");
-    // "Add file/folder": append the picked paths as new lines of a list (the Prepare inputs).
+    const pickOne = (kind, opts, folderKind) => (targetId) => pick(kind, opts, folderKind, (f) => { const el = $(targetId); el.value = asPath(f); fireInput(el); });
     function pickAdd(targetId, directory) {
       return pick("open", { multiple: true, directory }, directory ? "dir" : "open", (picked) => {
         const paths = (Array.isArray(picked) ? picked : [picked]).map(asPath);
         if (!paths.length) return;
         const box = $(targetId);
         box.value = (box.value.trim() ? box.value.replace(/\n*$/, "\n") : "") + paths.join("\n");
+        fireInput(box);
       });
     }
-    const BROWSE = { ".browse": pickOpen, ".browse-save": pickSave, ".browse-dir": pickDir, ".browse-add": (t) => pickAdd(t, false), ".browse-add-dir": (t) => pickAdd(t, true) };
+    const BROWSE = {
+      ".browse": pickOne("open", { multiple: false, directory: false }, "open"),
+      ".browse-save": pickOne("save", {}, "save"),
+      ".browse-dir": pickOne("open", { multiple: false, directory: true }, "dir"),
+      ".browse-add": (t) => pickAdd(t, false),
+      ".browse-add-dir": (t) => pickAdd(t, true),
+    };
     for (const [sel, fn] of Object.entries(BROWSE)) bySel(sel).forEach((b) => b.addEventListener("click", () => fn(b.dataset.target)));
 
     // ── Job control: a Stop button per long job, shown while it runs ──
-    const stopAsked = {}; // kind -> the user pressed Stop for the job running now
+    const stopAsked = {};
     function wireStop(btnId, kind) {
       $(btnId).addEventListener("click", async () => {
-        stopAsked[kind] = true;
-        $(btnId).disabled = true; // asked once; the job ends at its next check
+        stopAsked[kind] = true; $(btnId).disabled = true;
         try { await invoke("cancel_job", { kind }); } catch (e) { toast("Stop failed: " + errText(e), "error"); }
       });
     }
-    function jobRunning(btnId, kind, on) {
-      stopAsked[kind] = false;
-      $(btnId).classList.toggle("hidden", !on);
-      $(btnId).disabled = false;
-    }
+    function jobRunning(btnId, kind, on) { stopAsked[kind] = false; $(btnId).classList.toggle("hidden", !on); $(btnId).disabled = false; }
     const STOPS = { trCancel: "train", genCancel: "generate", ggCancel: "run", ftCancel: "finetune", exCancel: "export",
       dpCancel: "prepare", rxCancel: "runtime_export", tkCancel: "tokenize" };
     for (const [btnId, kind] of Object.entries(STOPS)) wireStop(btnId, kind);
@@ -83,14 +85,12 @@
     const termOut = $("termOut");
     function termLine(text, cls = "") {
       const div = doc.createElement("div");
-      div.className = "line " + cls;
-      div.textContent = text;
+      div.className = "line " + cls; div.textContent = text;
       termOut.appendChild(div);
-      while (termOut.childElementCount > 2000) termOut.removeChild(termOut.firstChild); // keep the last ~2000 lines
+      while (termOut.childElementCount > 2000) termOut.removeChild(termOut.firstChild);
       termOut.scrollTop = termOut.scrollHeight;
     }
     $("termClear").addEventListener("click", () => { termOut.textContent = ""; });
-
     return { jobRunning, stopAsked, termLine };
   }
 

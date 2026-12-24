@@ -42,3 +42,42 @@ fn write_atomic_replaces_and_never_leaves_a_temp_file() {
     assert_eq!(std::fs::read(&f).unwrap(), b"two!");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn validate_finetune_trims_resume_path() {
+    let dir = std::env::temp_dir().join(format!("ferrum_gui_fttrim_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let model = dir.join("m.gguf");
+    let corpus = dir.join("c.txt");
+    let ckpt = dir.join("r.flck");
+    for f in [&model, &corpus, &ckpt] {
+        std::fs::write(f, b"x").unwrap();
+    }
+    let p = FinetuneParams {
+        model_path: model.to_string_lossy().into_owned(),
+        corpus_path: corpus.to_string_lossy().into_owned(),
+        out_path: dir.join("out.flck").to_string_lossy().into_owned(),
+        epochs: 1,
+        lr: 1e-4,
+        batch_size: 1,
+        seq_len: 8,
+        warmup: 0,
+        clip: 0.0,
+        weight_decay: 0.0,
+        dropout: 0.0,
+        qat: false,
+        seed: 1,
+        threads: 1,
+        resume: Some(format!("  {}  ", ckpt.display())),
+        force: false,
+        verbose: false,
+        max_seconds: None,
+        sample: false,
+        temp: 0.8,
+        sample_tokens: 8,
+    };
+    let jobs = crate::infra::jobs::Jobs::default();
+    let guard = jobs.start(Job::Finetune).unwrap();
+    assert!(validate_finetune(&p, &guard).is_ok());
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -40,7 +40,7 @@
           quant: $("ggQuant").value,
           maxNew: reqInt("ggMax", "Max new tokens"),
           ...samplerParams("gg"),
-          genSeed: seed === "" ? null : parseInt(seed, 10),
+          genSeed: seed === "" ? null : reqInt("ggSeed", "Seed", 0),
           ids: ids === "" ? null : ids,
           force: $("ggForce").checked,
           resume: resume === "" ? null : resume,

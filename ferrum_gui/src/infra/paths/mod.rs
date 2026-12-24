@@ -1,17 +1,11 @@
 //! Path validation for every filesystem path the webview sends to a command.
 //!
-//! The webview is untrusted (a compromised page can call any command with any
-//! string), so each command that reads, writes or creates a path runs it
-//! through [`checked_path`] / [`checked_dir`] first. Relative paths are kept:
-//! the UI uses free-text inputs, so a typed relative path is legitimate (it
-//! resolves against the app's working directory, exactly as before).
-//!
-//! The checks are: non-empty, no NUL byte, at most [`MAX_PATH_BYTES`], not under
-//! `/dev`, `/proc` or `/sys` (after symlinks and `..` are resolved), and when it
-//! exists, a regular file (or a directory for [`checked_dir`]), so FIFOs,
-//! sockets and device nodes are refused. They are not a sandbox: ordinary
-//! files anywhere the user can write stay reachable, and there is a small
-//! check-then-use window.
+//! The webview is untrusted, so each command that reads, writes or creates a path runs it
+//! through [`checked_path`] / [`checked_dir`] first. Checks: non-empty, no NUL byte, at most
+//! [`MAX_PATH_BYTES`], not under `/dev`, `/proc` or `/sys` (after symlinks and `..`), no `..`
+//! in non-existing paths, and when existing, a regular file (or directory for [`checked_dir`]).
+
+mod guards;
 
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -56,6 +50,7 @@ fn check(label: &str, p: &str, must_exist: bool, want: Want) -> Result<PathBuf, 
         ));
     }
     let path = PathBuf::from(p);
+    guards::precheck(label, &path, p, must_exist, &FORBIDDEN_ROOTS)?;
 
     // Resolve the nearest existing ancestor so symlinks and `..` cannot hide a
     // forbidden root, whether or not the leaf exists yet.

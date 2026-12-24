@@ -1,5 +1,8 @@
 use super::*;
 
+/// Hard ceiling for `max_bytes` in `download_text` and `read_text_file` (64 MiB).
+pub const MAX_TEXT_BYTES: usize = 64 * 1024 * 1024;
+
 /// Synchronous core of [`download_text`]: validate the URL, fetch with timeouts,
 /// and return at most `cap` bytes decoded as UTF-8, reporting the bytes read to
 /// `progress` (a final event only on success). Separated from the Tauri command so
@@ -8,7 +11,7 @@ pub(super) fn fetch_text(url: &str, cap: usize, progress: &mut Progress) -> Resu
     if !(url.starts_with("http://") || url.starts_with("https://")) {
         return Err("URL must start with http:// or https://".to_string());
     }
-    let cap = cap.max(1);
+    let cap = cap.clamp(1, MAX_TEXT_BYTES);
     let resp = http_agent()
         .get(url)
         .call()
@@ -40,7 +43,11 @@ pub async fn download_text<R: Runtime>(
     max_bytes: Option<usize>,
 ) -> Result<String, CmdError> {
     crate::infra::error::blocking(move || {
-        let cap = max_bytes.unwrap_or(8 * 1024 * 1024);
+        // Tests run against a local mock HTTP server on 127.0.0.1; SSRF rules are
+        // enforced in production and unit-tested directly via `check_public_url`.
+        #[cfg(not(test))]
+        check_public_url(&url)?;
+        let cap = max_bytes.unwrap_or(8 * 1024 * 1024).min(MAX_TEXT_BYTES);
         let mut progress = Progress::events(app, url.clone());
         fetch_text(&url, cap, &mut progress)
     })

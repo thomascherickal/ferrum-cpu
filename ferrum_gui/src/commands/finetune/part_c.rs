@@ -21,7 +21,7 @@ pub(super) fn validate_finetune(
     checked_path("output checkpoint path (.flck)", &p.out_path, false)?;
     checked_path("model path", &p.model_path, true)?;
     checked_path("corpus path", &p.corpus_path, true)?;
-    if let Some(r) = p.resume.as_deref().filter(|s| !s.trim().is_empty()) {
+    if let Some(r) = p.resume.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         checked_path("resume checkpoint path", r, true)?;
     }
     if p.epochs == 0 {

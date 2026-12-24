@@ -29,7 +29,13 @@ fn the_ollama_run_gives_the_tool_the_same_modelfile_it_reports() {
         args.starts_with("create ferrum-x -f ") && r.commands[0].contains("create ferrum-x -f ")
     );
     // The tool failing (the server is down) gives the CLI's hint, and an error is not a run.
-    let down = fake(&d, "down", "echo 'Error: connection refused' >&2; exit 1");
+    let down_dir = d.join("down");
+    std::fs::create_dir_all(&down_dir).unwrap();
+    let down = fake(
+        &down_dir,
+        "ollama",
+        "echo 'Error: connection refused' >&2; exit 1",
+    );
     let e = do_export(&ollama(&model, &down), &|| false).unwrap_err();
     assert!(
         e.contains("ollama serve") && e.contains("connection refused"),

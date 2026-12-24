@@ -26,7 +26,8 @@
       const el = doc.getElementById(id);
       if (el) {
         el.value = String(val);
-        if (typeof el.dispatch === "function") el.dispatch("input");
+        if (typeof el.dispatchEvent === "function" && typeof Event === "function") el.dispatchEvent(new Event("input", { bubbles: true }));
+        else if (typeof el.dispatch === "function") el.dispatch("input");
       }
     }
     return true;

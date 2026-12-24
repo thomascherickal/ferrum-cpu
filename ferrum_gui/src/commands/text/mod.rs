@@ -16,7 +16,9 @@ mod tests;
 mod part_a;
 mod part_b;
 mod part_c;
+mod url_guard;
 
 pub use part_a::*;
 pub use part_b::*;
 pub use part_c::*;
+use url_guard::check_public_url;

@@ -97,4 +97,4 @@ function setConn(on, text) {
   serveTab.restore(); // a server started before the page was reloaded is still running
   trainTab.runPreflight();
   shell.termLine("Ferrum SLM Studio ready. Verbose engine logs and shell output appear here.", "sys");
-})();
+})().catch((e) => { console.error("Ferrum Studio init failed:", e); shell.termLine("Startup error: " + common.errText(e), "err"); });

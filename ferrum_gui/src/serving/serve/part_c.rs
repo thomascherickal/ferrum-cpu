@@ -53,7 +53,7 @@ pub async fn serve_start<R: Runtime>(
 /// Stop the server (in-flight requests finish first) and wait until the model is released.
 /// Answers `running: false` also when none was running.
 #[tauri::command]
-pub fn serve_stop(state: State<'_, AppState>) -> Result<ServeStatus, CmdError> {
+pub async fn serve_stop(state: State<'_, AppState>) -> Result<ServeStatus, CmdError> {
     let running = state.serve.slot().take();
     let Some(r) = running else {
         return Ok(ServeStatus::default());
@@ -61,7 +61,7 @@ pub fn serve_stop(state: State<'_, AppState>) -> Result<ServeStatus, CmdError> {
     let requests = r.requests.load(Ordering::Relaxed);
     let Running { stop, task, .. } = r;
     let _ = stop.send(());
-    wait_for_end(&task, STOP_WAIT)?;
+    blocking(move || wait_for_end(&task, STOP_WAIT)).await?;
     Ok(ServeStatus {
         running: false,
         url: None,

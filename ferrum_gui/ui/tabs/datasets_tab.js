@@ -8,7 +8,7 @@
   const Catalog = isNode ? require("./datasets_catalog.js") : global.FerrumDatasetsCatalog;
   const { fmtMb, utf8Len } = Bar;
   function create(env) {
-    const { $, invoke, toast, setErr, clearErr, setBar, int, reqStr } = env;
+    const { $, invoke, hasTauri, toast, setErr, clearErr, setBar, int, reqStr } = env;
     const { esc } = global.FerrumEscape;
     let cleanedCorpus = "";
     // Shared with datasets_bar.js and datasets_catalog.js (cleanTotal: bytes being cleaned).
@@ -42,7 +42,7 @@
     // ── Dataset catalog (HuggingFace / Kaggle) ── datasets_catalog.js
     const { loadCatalog } = Catalog.create(env, bar, st);
     // Populate the catalog on startup (best-effort).
-    loadCatalog();
+    if (hasTauri) loadCatalog();
 
     $("dsClean").addEventListener("click", async () => {
       clearErr("errDsClean");

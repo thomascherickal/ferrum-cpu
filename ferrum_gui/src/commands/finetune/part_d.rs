@@ -24,7 +24,7 @@ pub(super) fn build_trainer(
     let steps_per_epoch = num_windows.div_ceil(batch) as u64;
 
     // 4. Resume optimizer state if requested.
-    let rng = if let Some(ckpt) = p.resume.as_ref().filter(|s| !s.trim().is_empty()) {
+    let rng = if let Some(ckpt) = p.resume.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
         let bytes = std::fs::read(ckpt).map_err(|e| {
             cleanup();
             format!("cannot read checkpoint {ckpt}: {e}")

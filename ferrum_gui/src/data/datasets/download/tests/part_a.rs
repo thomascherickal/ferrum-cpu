@@ -8,16 +8,20 @@ fn hf_and_kaggle_urls_are_well_formed() {
             "roneneldan/TinyStories",
             "TinyStories-valid.txt",
             "main"
-        ),
+        )
+        .unwrap(),
         "https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStories-valid.txt"
     );
-    assert!(hf_resolve_url(HOSTS.hf, "a/b", "f.txt", "").ends_with("/resolve/main/f.txt"));
+    assert!(hf_resolve_url(HOSTS.hf, "a/b", "f.txt", "")
+        .unwrap()
+        .ends_with("/resolve/main/f.txt"));
     assert_eq!(
         kaggle_file_url(
             HOSTS.kaggle,
             "kingburrito666/shakespeare-plays",
             "Shakespeare_data.csv"
-        ),
+        )
+        .unwrap(),
         "https://www.kaggle.com/api/v1/datasets/download/kingburrito666/shakespeare-plays/Shakespeare_data.csv"
     );
 }

@@ -4,9 +4,10 @@ use super::*;
 fn cancel_before_the_tool_starts_and_form_validation() {
     let d = tmp("validate");
     let marker = d.join("ran");
-    let tool = fake(&d, "tool", &format!("touch {}", s(&marker)));
+    let tool = fake(&d, "ollama", &format!("touch {}", s(&marker)));
+    let lms_tool = fake(&d, "lms", &format!("touch {}", s(&marker)));
     let model = header_gguf(&d, "m.gguf", "gpt2", 8);
-    for p in [ollama(&model, &tool), lmstudio(&model, &tool)] {
+    for p in [ollama(&model, &tool), lmstudio(&model, &lms_tool)] {
         assert_eq!(
             do_export(&p, &|| true).unwrap_err(),
             slm_cli::runtime_export::CANCELLED
@@ -45,7 +46,7 @@ fn cancel_before_the_tool_starts_and_form_validation() {
     assert!(do_preview(&dev).unwrap_err().contains("not allowed"));
     let dash = RuntimeParams {
         repo: "-x/y".into(),
-        ..lmstudio(&model, &tool)
+        ..lmstudio(&model, &lms_tool)
     };
     assert!(do_preview(&dash).unwrap_err().contains("not a usable repo"));
     assert!(!marker.exists());

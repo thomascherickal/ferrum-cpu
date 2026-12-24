@@ -16,14 +16,14 @@ pub(super) fn download_dataset_from(
     let dest = dest_path(dest_dir, &entry.file, &entry.id);
     let (url, basic, bearer, source) = if entry.source == "kaggle" {
         (
-            kaggle_file_url(hosts.kaggle, &entry.repo, &entry.file),
+            kaggle_file_url(hosts.kaggle, &entry.repo, &entry.file)?,
             Some(kaggle.ok_or(NEEDS_KAGGLE_CREDS)?),
             None,
             "kaggle",
         )
     } else {
         (
-            hf_resolve_url(hosts.hf, &entry.repo, &entry.file, "main"),
+            hf_resolve_url(hosts.hf, &entry.repo, &entry.file, "main")?,
             None,
             hf_token,
             "huggingface",
@@ -69,7 +69,7 @@ pub(super) fn download_hf_from(
     if repo.trim().is_empty() || file.trim().is_empty() {
         return Err("provide a HuggingFace repo (owner/name) and file".into());
     }
-    let url = hf_resolve_url(hosts.hf, repo, file, revision.unwrap_or("main"));
+    let url = hf_resolve_url(hosts.hf, repo, file, revision.unwrap_or("main"))?;
     let dest = dest_path(dest_dir, file, "dataset.bin");
     let token = hf_token.or(env_token);
     let bytes = download_to_file(&url, None, token.as_deref(), &dest, progress)?;

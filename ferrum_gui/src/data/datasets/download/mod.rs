@@ -12,6 +12,8 @@ mod tests;
 
 mod part_a;
 mod part_b;
+mod url;
 
 pub use part_a::*;
 pub(super) use part_b::*;
+pub use url::*;

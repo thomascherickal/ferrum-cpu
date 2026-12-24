@@ -15,21 +15,6 @@ pub(in super::super) const HOSTS: Hosts = Hosts {
     kaggle: "https://www.kaggle.com",
 };
 
-/// Public HuggingFace dataset file URL (`resolve` endpoint).
-pub fn hf_resolve_url(base: &str, repo: &str, file: &str, revision: &str) -> String {
-    let rev = if revision.is_empty() {
-        "main"
-    } else {
-        revision
-    };
-    format!("{base}/datasets/{repo}/resolve/{rev}/{file}")
-}
-
-/// Kaggle single-file download URL (requires Basic auth).
-pub fn kaggle_file_url(base: &str, owner_slug: &str, file: &str) -> String {
-    format!("{base}/api/v1/datasets/download/{owner_slug}/{file}")
-}
-
 /// The leaf file name of a repo path, stripped of any directory components so a
 /// crafted `file` cannot escape `dest_dir`. Falls back to `fallback`.
 pub fn safe_basename(file: &str, fallback: &str) -> String {

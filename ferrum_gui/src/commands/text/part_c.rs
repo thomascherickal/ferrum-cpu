@@ -61,7 +61,7 @@ pub fn save_corpus(text: String, path: String) -> Result<usize, CmdError> {
 pub fn read_text_file(path: String, max_bytes: Option<usize>) -> Result<String, CmdError> {
     // Devices and FIFOs are refused up front; the cap still bounds huge regular files.
     checked_path("file path", &path, true)?;
-    let cap = max_bytes.unwrap_or(16 * 1024 * 1024) as u64;
+    let cap = max_bytes.unwrap_or(16 * 1024 * 1024).min(MAX_TEXT_BYTES) as u64;
     let file = crate::infra::fmt_err(std::fs::File::open(&path), &format!("cannot read {path}"))?;
     let mut data = Vec::new();
     crate::infra::fmt_err(

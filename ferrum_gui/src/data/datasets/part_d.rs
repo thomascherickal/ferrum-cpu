@@ -33,7 +33,7 @@ pub(super) fn download_kaggle_from(
         return Err("provide a Kaggle owner/slug and file".into());
     }
     let creds = kaggle.ok_or(NEEDS_KAGGLE_CREDS)?;
-    let url = kaggle_file_url(hosts.kaggle, owner_slug, file);
+    let url = kaggle_file_url(hosts.kaggle, owner_slug, file)?;
     let dest = dest_path(dest_dir, file, "dataset.bin");
     let bytes = download_to_file(&url, Some(&creds), None, &dest, progress)?;
     Ok(DownloadResult {
