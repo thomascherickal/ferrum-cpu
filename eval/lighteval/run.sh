@@ -50,15 +50,15 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-"${CARGO_TARGET_DIR:-$root/target}/release/ferrum-serve" --model "$model" --port "$port" 2>"$work/server.log" &
+"${CARGO_TARGET_DIR:-$root/target}/release/ferrum-serve" --model "$model" --port "$port" >/dev/null 2>"$work/server.log" &
 srv=$!
 # The server prints "... on http://HOST:PORT" only after it bound its port, so a busy port
 # (some other server answering /health) can never be mistaken for ours.
 url=
 for _ in $(seq 1 $((wait_secs * 10))); do
   kill -0 "$srv" 2>/dev/null || break
-  url=$(sed -n 's/.* on \(http:\/\/[^ ]*\)$/\1/p' "$work/server.log" | head -n 1)
-  [ -n "$url" ] && curl -sf "$url/health" >/dev/null && break
+  url=$(awk '/ on http:\/\/[^ ]*$/ { sub(/.* on /, ""); print; exit }' "$work/server.log")
+  [ -n "$url" ] && curl -sf --max-time 2 --connect-timeout 2 --noproxy '*' "$url/health" >/dev/null && break
   url=
   sleep 0.1
 done

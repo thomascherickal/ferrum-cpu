@@ -22,14 +22,16 @@ fn read(rel: &str) -> String {
 /// The text of every `.rs` file under `rel` (one file, or a directory searched recursively, so a
 /// test split into `x/main.rs` + parts still counts), sorted and joined.
 fn read_tree(rel: &str, skip_tests: bool) -> String {
-    let (mut files, mut stack) = (Vec::new(), vec![root().join(rel)]);
+    let base = root();
+    let (mut files, mut stack) = (Vec::new(), vec![base.join(rel)]);
     while let Some(p) = stack.pop() {
         if p.is_dir() {
             stack.extend(std::fs::read_dir(&p).unwrap().map(|e| e.unwrap().path()));
-        } else if p.extension().is_some_and(|x| x == "rs")
-            && !(skip_tests && p.to_string_lossy().contains("test"))
-        {
-            files.push(p);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            let rel_p = p.strip_prefix(&base).unwrap_or(&p);
+            if !(skip_tests && rel_p.to_string_lossy().contains("test")) {
+                files.push(p);
+            }
         }
     }
     files.sort();

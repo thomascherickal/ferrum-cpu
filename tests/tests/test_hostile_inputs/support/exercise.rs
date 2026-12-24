@@ -42,6 +42,15 @@ pub(crate) fn exercise(bytes: &[u8], flck_base: &dyn Fn() -> LlamaTrainer) {
     let _ = ByteBpeTokenizer::from_gguf_bytes(bytes);
     stage("flck");
     let _ = flck_base().load_checkpoint_into(bytes);
+    stage("token_file");
+    let tf_path = std::env::temp_dir().join(format!("ferrum_fuzz_tf_{}.gguf", std::process::id()));
+    if std::fs::write(&tf_path, bytes).is_ok() {
+        if let Ok(mut tf) = TokenFile::open(tf_path.to_str().unwrap()) {
+            let mut buf = Vec::new();
+            let _ = tf.read_window(0, tf.len().min(8), &mut buf);
+        }
+        let _ = std::fs::remove_file(&tf_path);
+    }
     // Model-in-the-middle: a model that did load must not panic when used.
     stage("use-model");
     if let Ok(m) = GenerativeSLM::from_bytes(bytes) {

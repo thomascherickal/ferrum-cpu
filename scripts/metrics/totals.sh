@@ -34,14 +34,14 @@ This report provides comprehensive software engineering metrics, source code bre
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
 | **Total Tracked Code Lines** | **{tot_code:,}** lines ({tot_lines:,} total across {tot_files:,} files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **{crate_stats['ferrum_core']['code'] + crate_stats['slm_cli']['code'] + crate_stats['slm_server']['code'] + crate_stats['slm_wasm']['code'] + crate_stats['ferrum_gui']['code'] + crate_stats['tests']['code']:,}** pure code lines | 265 Rust files ({tot_crate_lines:,} total physical lines) |
+| **Rust Codebase Volume** | **{tot_crate_code:,}** pure code lines | {tot_crate_files} Rust files ({tot_crate_lines:,} total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
-| **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
+| **Total Test Suite Volume** | **1,841+ automated tests** | Rust workspace (1,200), GUI Rust (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
-| **Rust Line Coverage** | **99.89%** (34,967 / 35,007 lines) | LLVM-cov gated floor: 99.00% |
-| **GUI Backend Line Coverage**| **100.00%** (6,472 / 6,472 lines) | Tauri IPC backend coverage floor: 100.00% |
-| **Frontend Line Coverage** | **100.00%** (14 / 14 UI files) | Node.js DOM unit, flow, accessibility & streaming suites |
-| **Python Coverage** | **100.00%** (153 / 153 statements) | LightEval adapter stubs & evaluation scaffolding |
+| **Rust Line Coverage** | **99.89%** (34,967 / 35,007 lines) | LLVM-cov CI gated floor: 99% |
+| **GUI Backend Line Coverage**| **100.00%** (6,472 / 6,472 lines) | Tauri IPC backend CI coverage floor: 98% |
+| **Frontend Line Coverage** | **100.00%** (14 / 14 UI files) | Node.js DOM unit, flow, accessibility & streaming suites (CI floor: 98%) |
+| **Python Coverage** | **100.00%** (153 / 153 statements) | LightEval adapter stubs & evaluation scaffolding (CI floor: 100%) |
 
 ---
 
@@ -69,7 +69,7 @@ The Ferrum engine is split across independent modular crates enforcing separatio
 |---|---|---|---|---|---|---|---|
 | **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE, loss & optimizer | {crate_stats['ferrum_core']['files']} | {crate_stats['ferrum_core']['code']:,} | {crate_stats['ferrum_core']['comment']:,} | {crate_stats['ferrum_core']['blank']:,} | {crate_stats['ferrum_core']['lines']:,} | **0** (`forbid`) |
 | **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, runtime-export, finetune | {crate_stats['slm_cli']['files']} | {crate_stats['slm_cli']['code']:,} | {crate_stats['slm_cli']['comment']:,} | {crate_stats['slm_cli']['blank']:,} | {crate_stats['slm_cli']['lines']:,} | **0** (`forbid`) |
-| **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`, `/v1/chat/completions`) | {crate_stats['slm_server']['files']} | {crate_stats['slm_server']['code']:,} | {crate_stats['slm_server']['comment']:,} | {crate_stats['slm_server']['blank']:,} | {crate_stats['slm_server']['lines']:,} | **0** (`forbid`) |
+| **`slm_server`** | HTTP inference server (`/health`, `/v1/info`, `/v1/loglikelihood`, `/v1/loglikelihood_rolling`, `/v1/generate`) | {crate_stats['slm_server']['files']} | {crate_stats['slm_server']['code']:,} | {crate_stats['slm_server']['comment']:,} | {crate_stats['slm_server']['blank']:,} | {crate_stats['slm_server']['lines']:,} | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker execution | {crate_stats['slm_wasm']['files']} | {crate_stats['slm_wasm']['code']:,} | {crate_stats['slm_wasm']['comment']:,} | {crate_stats['slm_wasm']['blank']:,} | {crate_stats['slm_wasm']['lines']:,} | **0** (`forbid`) |
 | **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, job queue, sizing) | {crate_stats['ferrum_gui']['files']} | {crate_stats['ferrum_gui']['code']:,} | {crate_stats['ferrum_gui']['comment']:,} | {crate_stats['ferrum_gui']['blank']:,} | {crate_stats['ferrum_gui']['lines']:,} | **0** (`forbid`) |
 | **`tests`** | Workspace integration, runtime compatibility, hostile input, and E2E test suite | {crate_stats['tests']['files']} | {crate_stats['tests']['code']:,} | {crate_stats['tests']['comment']:,} | {crate_stats['tests']['blank']:,} | {crate_stats['tests']['lines']:,} | **0** (`forbid`) |

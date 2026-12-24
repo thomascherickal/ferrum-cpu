@@ -17,7 +17,7 @@ fn no_unsafe_blocks_or_impls_in_sources() {
                 if !["target", ".git", "node_modules", "gen"].contains(&name.as_str()) {
                     stack.push(p);
                 }
-            } else if name.ends_with(".rs") && name != "test_no_unsafe.rs" {
+            } else if name.ends_with(".rs") {
                 scanned += 1;
                 let src = std::fs::read_to_string(&p).unwrap();
                 let lines: Vec<&str> = src.lines().collect();

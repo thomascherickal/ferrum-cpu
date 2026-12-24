@@ -33,6 +33,9 @@ for lang, exts in langs.items():
 stats = {lang: {'files': 0, 'lines': 0, 'blank': 0, 'comment': 0, 'code': 0} for lang in langs}
 ignored_dirs = {'target', '.git', 'node_modules', '.gemini', '.claude', '.venv', '.venv-cov', 'samples'}
 
+hash_comment_exts = {'.py', '.sh', '.yml', '.yaml', '.toml'}
+c_comment_exts = {'.rs', '.js', '.css'}
+
 for root, dirs, files in os.walk('.'):
     dirs[:] = [d for d in dirs if d not in ignored_dirs and not d.startswith('.venv')]
     for f in files:
@@ -45,11 +48,13 @@ for root, dirs, files in os.walk('.'):
                     lines = fp.readlines()
                 stats[lang]['files'] += 1
                 stats[lang]['lines'] += len(lines)
+                is_hash = ext in hash_comment_exts
+                is_c = ext in c_comment_exts
                 for l in lines:
                     sl = l.strip()
                     if not sl:
                         stats[lang]['blank'] += 1
-                    elif sl.startswith('//') or sl.startswith('#') or sl.startswith('/*') or sl.startswith('*'):
+                    elif (is_c and (sl.startswith('//') or sl.startswith('/*') or sl.startswith('*'))) or (is_hash and sl.startswith('#')):
                         stats[lang]['comment'] += 1
                     else:
                         stats[lang]['code'] += 1

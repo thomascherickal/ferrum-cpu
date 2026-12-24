@@ -2,7 +2,7 @@
 
 # Project Status
 
-_Last updated: 2026-11-07 · version 0.3.0 · branch `main`_
+_Last updated: 2026-12-24 · version 0.3.0 · branch `main`_
 
 This page is the single place for **where Ferrum stands**: what was just
 reorganized, what the engine can realistically do on laptop hardware, what is
@@ -32,11 +32,11 @@ executed walk-throughs, see [SAMPLES.md](SAMPLES.md). For the overview, see
 | | |
 |---|---|
 | **Scope** | A pure-Rust engine for training, running, serving, and evaluating small transformer SLMs on the CPU. Models are GPT-2-architecture GGUF files that run in llama.cpp, Ollama, and LM Studio. Also GGUF import, fine-tuning, and export for Llama/Qwen. Features beginner and expert GUI modes, streaming disk corpus reading, dark mode controls, and complete line coverage. |
-| **Date and branch** | 2026-11-07 · version 0.3.0 · `main` (renamed from `master` on 2026-11-03; the default branch on GitHub) |
+| **Date and branch** | 2026-12-24 · version 0.3.0 · `main` (renamed from `master` on 2026-11-03; the default branch on GitHub) |
 | **Build** | `cargo build --workspace` clean; `cargo clippy --workspace --all-targets -- -D warnings` clean; `ferrum_gui` builds separately (`cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, and `cargo test` pass from inside `ferrum_gui/`; `node --check` passes on every `.js` under `ui/`) |
 | **Tests** | **Workspace measured 2026-12-02 on this machine (100-line batch E): `cargo test --workspace --release` 1,410 passed, 0 failed, 2 ignored in 58 test binaries; clippy `-D warnings` and fmt clean. The rest of this sentence was measured 2026-11-07 and not re-run since:** `ferrum_gui` `cargo test` 235 passed, 0 failed; 20 Node UI test files pass; clippy `-D warnings`, fmt and `RUSTDOCFLAGS="-D warnings" cargo doc` clean; `cargo deny check` ok (advisories, bans, licenses, sources); `slm_wasm` builds and passes clippy for `wasm32-unknown-unknown`** (the older "1,422+" figure came from `scripts/coverage.sh --all`, which counts more suites and was not re-run; coverage is CI-measured, rule 10; nothing was click-tested in a real GUI window); the rest of this row describes the whole workspace (`scripts/coverage.sh --all --fail-under 99` passes in under 5 minutes). Test suites include Rust workspace unit/integration/e2e tests, `ferrum_gui` backend tests, Node.js UI unit/a11y/flow suites (100% coverage across 14 files), and Python evaluation stubs (100% statement coverage). For full metrics, see [METRICS.md](METRICS.md). |
 | **Safety** | `#![forbid(unsafe_code)]` in every crate root, plus a repo-wide scan test |
-| **Dependencies** | `ferrum_core`: two pure-Rust Unicode tables, nothing else. `slm_cli`: `sha2`, `serde_json`. `slm_server`: `axum`, `tokio`, `serde`, `serde_json`, `sha2`. `slm_wasm`: `wasm-bindgen`. `ferrum_gui`: Tauri and a few helper crates (`tauri-plugin-dialog`, `sysinfo`, `ureq`, `serde`, `serde_json`), `slm_cli` and `slm_server` by path (the latter brings `axum`, `axum-core`, `matchit` and a few more small crates into its lockfile; `tokio`, `hyper` and `tower` were already there through Tauri), and `tokio` declared directly for the server's shutdown signal. `rayon`, `ndarray`, and `faer` were measured and not adopted ([Manual §2.2.1](MANUAL.md#221-what-is-used-and-what-was-tried-and-not-kept)) |
+| **Dependencies** | `ferrum_core`: two pure-Rust Unicode tables, nothing else. `slm_cli`: `sha2`, `serde_json`, `ctrlc`. `slm_server`: `axum`, `tokio`, `serde`, `serde_json`, `sha2`. `slm_wasm`: `wasm-bindgen`. `ferrum_gui`: Tauri and a few helper crates (`tauri-plugin-dialog`, `sysinfo`, `ureq`, `serde`, `serde_json`), `slm_cli` and `slm_server` by path (the latter brings `axum`, `axum-core`, `matchit` and a few more small crates into its lockfile; `tokio`, `hyper` and `tower` were already there through Tauri), and `tokio` declared directly for the server's shutdown signal. `rayon`, `ndarray`, and `faer` were measured and not adopted ([Manual §2.2.1](MANUAL.md#221-what-is-used-and-what-was-tried-and-not-kept)) |
 | **Commits** | `main` has 427 commits (`git rev-list --count main`, 2026-11-07, after the logo/favicon commit), linear history; the branches `feat/medium-gaps` and `feat/open-issues` were fully merged and deleted on 2026-11-07 |
 
 ---
@@ -628,7 +628,7 @@ _For full detailed coverage tables, test counts, memory thresholds, and modulari
 | Line coverage, UI and demo JavaScript (`--js`) | **100.00 %** lines across all 14 files (branches 93.81 %, functions 98.39 %). Runtime: ~6s |
 | Line coverage, `eval/lighteval/*.py` (`--py`) | **100.00 %** statements (153 of 153). Runtime: ~6s |
 | Combined coverage suite (`scripts/coverage.sh --all`) | Runs all 4 suites in **~4m 50s** (under 5 minute budget) |
-| GUI Modes | Beginner Mode (streamlined tabs, presets `Micro`, `Tiny`, `Small`) + Expert Mode (full advanced tabs, raw hyperparameter tuning, local serving) |
+| GUI Modes | Beginner Mode (streamlined tabs, presets `Tiny`, `Small`, `Medium`, `Custom`) + Expert Mode (full advanced tabs, raw hyperparameter tuning, local serving) |
 | GUI Theme & A11y | Dark theme with `:root { color-scheme: dark; }`, high-contrast dropdowns (`select`/`option` white text on dark surface), 100% WCAG contrast pass |
 
 Speed rows: 11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz, 4 cores / 8 threads, 2026-10-26, medians of three runs from [Samples §9](SAMPLES.md#9-benchmarking). Line counts are `find ... -name '*.rs' | xargs cat | wc -l` on the working tree, excluding `target/`.

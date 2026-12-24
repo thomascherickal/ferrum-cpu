@@ -21,7 +21,7 @@ ignore = []
 version = 2
 # Permissive-only allow-list covering both dependency trees. Every crate must
 # resolve to one of these. MPL-2.0 is weak (file-level) copyleft and is fine to
-# consume as a dependency; it does not affect this project's MIT licensing.
+# consume as a dependency; it does not affect this project's SSPL-1.0 / commercial licensing.
 allow = [
     "MIT",
     "MIT-0",

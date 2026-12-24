@@ -8,12 +8,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-need() { command -v "$1" &>/dev/null || { echo "ERROR: $1 not found. Install with: cargo install $1 --version 0.2.122"; exit 1; }; }
-need wasm-bindgen
+need() { command -v "$1" &>/dev/null || { echo "ERROR: $1 not found. Install with: cargo install ${2:-$1} --version 0.2.122"; exit 1; }; }
+need wasm-bindgen wasm-bindgen-cli
 command -v rustup &>/dev/null && rustup target add wasm32-unknown-unknown &>/dev/null
 
 echo "=== Compiling slm_wasm to WASM ==="
-cargo build -p slm_wasm --target wasm32-unknown-unknown --release
+CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" \
+  CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-off}" \
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-16}" \
+  cargo build -p slm_wasm --target wasm32-unknown-unknown --release
 
 echo "=== Generating JS bindings ==="
 mkdir -p slm_wasm/pkg

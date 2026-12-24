@@ -26,8 +26,13 @@ n=${FERRUM_VERIFY_N:-16}
 require=${FERRUM_REQUIRE_RUNTIMES:-0}
 failed=0
 tmp=$(mktemp -d)
-cleanups=()
-cleanup() { local i; for ((i=${#cleanups[@]}-1; i>=0; i--)); do eval "${cleanups[i]}" >/dev/null 2>&1; done; rm -rf "$tmp"; }
+cleanup_repo="" cleanup_lms_id="" cleanup_lms_server=0
+cleanup() {
+  [ "$cleanup_lms_server" = 1 ] && "$lms" server stop >/dev/null 2>&1 || true
+  [ -n "$cleanup_lms_id" ] && "$lms" unload "$cleanup_lms_id" >/dev/null 2>&1 || true
+  [ -n "$cleanup_repo" ] && { rm -rf "$HOME/.lmstudio/models/$cleanup_repo" >/dev/null 2>&1 || true; rmdir "$HOME/.lmstudio/models/ferrum-test" >/dev/null 2>&1 || true; }
+  rm -rf "$tmp"
+}
 trap cleanup EXIT
 . "$(dirname "${BASH_SOURCE[0]}")/verify_runtimes_lib.sh"
 
@@ -53,7 +58,7 @@ else
     if answers 127.0.0.1:1234; then
       fail "port 1234 is already in use by a server this script did not start; stop it and rerun"
     else
-      cleanups+=("rm -rf '$HOME/.lmstudio/models/$repo'; rmdir '$HOME/.lmstudio/models/ferrum-test'")
+      cleanup_repo=$repo
       if "$lms" import -y -l --user-repo "$repo" "$model" >"$tmp/import.log" 2>&1; then
         # The desktop app indexes new models asynchronously: poll the listing.
         key=""
@@ -68,12 +73,12 @@ for m in json.load(sys.stdin):
           fail "lms ls --json never listed $repo/$file"
         else
           id=ferrum-verify-$$
-          cleanups+=("'$lms' unload '$id'")
+          cleanup_lms_id=$id
           if "$lms" load "$key" --gpu off --identifier "$id" -y >"$tmp/load.log" 2>&1 \
-             && { cleanups+=("'$lms' server stop"); "$lms" server start -p 1234 >"$tmp/server.log" 2>&1; }; then
+             && { cleanup_lms_server=1; "$lms" server start -p 1234 >"$tmp/server.log" 2>&1; }; then
             want1=$(reference $((n + 1)))
             body=$(python3 -c 'import json,sys; print(json.dumps({"model":sys.argv[1],"prompt":sys.argv[2],"max_tokens":int(sys.argv[3]),"temperature":0,"repeat_penalty":1.0}))' "$id" "$prompt" $((n + 1)))
-            got=$(curl -s -H 'Content-Type: application/json' http://127.0.0.1:1234/v1/completions -d "$body" | json_field text)
+            got=$(curl -s --max-time 15 --noproxy '*' -H 'Content-Type: application/json' http://127.0.0.1:1234/v1/completions -d "$body" | json_field text)
             say "lm-studio: $(printf '%q' "$got")"
             # LM Studio engines disagree on whether max_tokens counts the first token (n or n+1 visible).
             if [ -n "$(trimmed "$got")" ] && same "$got" "$want" "$want1"; then say "PASS lm-studio"; else fail "lm-studio output differs from llama.cpp"; fi

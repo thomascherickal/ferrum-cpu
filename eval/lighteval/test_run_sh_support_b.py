@@ -1,4 +1,5 @@
 """Second half of the shared helpers for test_run_sh*.py."""
+import atexit
 from test_run_sh_support import *  # noqa: F401,F403
 
 
@@ -7,6 +8,7 @@ class Fixture:
 
     def __init__(self, server_body):
         self.root = Path(tempfile.mkdtemp())
+        atexit.register(shutil.rmtree, self.root, ignore_errors=True)
         lt = self.root / "eval/lighteval"
         lt.mkdir(parents=True)
         for f in ("run.sh", "make_task_data.py", "summarize.py"):
@@ -15,15 +17,15 @@ class Fixture:
         (lt / "ferrum_tasks.py").write_text("")
         exe(self.root / "target/release/ferrum-serve", server_body)
         venv = self.root / "venv"
-        exe(venv / "bin/python", f'#!/bin/bash\nexec {sys.executable} "$@"\n')
+        exe(venv / "bin/python", f'#!/bin/bash\nexec "{sys.executable}" "$@"\n')
         self.argv = self.root / "lighteval.argv"
         self.cache_env = self.root / "lighteval.cache_dir"
         exe(
             venv / "bin/lighteval",
-            "#!/bin/bash\nprintf '%s\\n' \"$@\" > " + str(self.argv) + "\n"
-            "printf '%s' \"$FERRUM_CACHE_DIR\" > " + str(self.cache_env) + "\n"
-            "printf '%s\\n%s\\n%s' \"$HF_HOME\" \"$HF_DATASETS_CACHE\" \"$HF_HUB_CACHE\" > " + str(self.root / "lighteval.hf_env") + "\n"
-            "echo $$ > " + str(self.root / "lighteval.pid") + "\n"
+            f'#!/bin/bash\nprintf \'%s\\n\' "$@" > "{self.argv}"\n'
+            f'printf \'%s\' "$FERRUM_CACHE_DIR" > "{self.cache_env}"\n'
+            f'printf \'%s\\n%s\\n%s\' "$HF_HOME" "$HF_DATASETS_CACHE" "$HF_HUB_CACHE" > "{self.root / "lighteval.hf_env"}"\n'
+            f'echo $$ > "{self.root / "lighteval.pid"}"\n'
             '[ "${LE_MODE:-}" = fail ] && exit 3\n'
             '[ "${LE_MODE:-}" = hang ] && exec sleep 300\n'
             'while [ $# -gt 0 ]; do [ "$1" = --output-dir ] && d=$2; shift; done\n'
@@ -53,7 +55,7 @@ class Fixture:
 GOOD_SERVER = (
     "#!/bin/bash\nport=8765\nwhile [ $# -gt 0 ]; do [ \"$1\" = --port ] && port=$2; shift; done\n"
     'echo $$ > "$FERRUM_TEST_PIDDIR/server.pid"\n'
-    f"exec {sys.executable} -c \"import http.server as h,sys\n"
+    f'exec "{sys.executable}" -c "import http.server as h,sys\n'
     "class H(h.BaseHTTPRequestHandler):\n"
     "  def do_GET(s): s.send_response(200); s.send_header('content-length','2'); s.end_headers(); s.wfile.write(b'ok')\n"
     "  def log_message(s,*a): pass\n"
@@ -77,9 +79,9 @@ def alive(pidfile):
     pid = int(Path(pidfile).read_text())
     try:
         os.kill(pid, 0)
-    except ProcessLookupError:
+        return Path(f"/proc/{pid}/stat").read_text().split(")")[-1].split()[0] != "Z"
+    except (FileNotFoundError, ProcessLookupError):
         return False
-    return Path(f"/proc/{pid}/stat").read_text().split(")")[-1].split()[0] != "Z"
 
 
 class RunShTestBase(unittest.TestCase):

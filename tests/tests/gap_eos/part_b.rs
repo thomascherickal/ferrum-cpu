@@ -2,13 +2,24 @@ use super::*;
 
 #[test]
 fn llama_cpp_stops_at_eos_and_never_prints_the_literal() {
-    // HOME is unset on Windows: no llama.cpp install to find there, so skip like an absent binary.
-    let bin = std::path::PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
-        .join(".local/opt/llama.cpp-b11521/llama-completion");
-    if !Path::new(&bin).exists() {
+    // Check FERRUM_LLAMA_BIN first, then ~/.local/opt/llama.cpp-b11521 (HOME is unset on Windows).
+    let bin = std::env::var_os("FERRUM_LLAMA_BIN")
+        .map(std::path::PathBuf::from)
+        .into_iter()
+        .chain(
+            std::env::var_os("HOME")
+                .map(|h| std::path::PathBuf::from(h).join(".local/opt/llama.cpp-b11521")),
+        )
+        .map(|d| d.join("llama-completion"))
+        .find(|p| Path::new(p).is_file());
+    let Some(bin) = bin else {
+        assert!(
+            std::env::var("FERRUM_REQUIRE_RUNTIMES").ok().as_deref() != Some("1"),
+            "FERRUM_REQUIRE_RUNTIMES=1 but llama-completion not found ($FERRUM_LLAMA_BIN, ~/.local/opt/llama.cpp-b11521)"
+        );
         eprintln!("llama-completion absent; skipping");
         return;
-    }
+    };
     let slm = train();
     let p = SamplingParams::with_temperature(0.0);
     let want = slm

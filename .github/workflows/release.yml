@@ -3,7 +3,7 @@ name: Release
 # Builds the Linux bundles of Ferrum SLM Studio (an AppImage and a .deb) with `cargo tauri build`.
 # On a tag `v*` the bundles are also attached to a DRAFT GitHub release; run by hand
 # (workflow_dispatch) they are only uploaded to the workflow run. No code signing and no
-# updater: see Status.md. Windows and macOS bundles are not built here (Manual 10.5).
+# updater: see STATUS.md. Windows and macOS bundles are not built here (Manual 10.5).
 
 on:
   push:
@@ -35,6 +35,11 @@ jobs:
             echo "::error::tag $GITHUB_REF_NAME does not match version $version in ferrum_gui/tauri.conf.json"
             exit 1
           fi
+          cargo_version=$(python3 -c 'import re; m = re.search(r"^version\s*=\s*\"([^\"]+)\"", open("ferrum_gui/Cargo.toml").read(), re.M); print(m.group(1))')
+          if [ "v$cargo_version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $cargo_version in ferrum_gui/Cargo.toml"
+            exit 1
+          fi
       - uses: dtolnay/rust-toolchain@stable
       - name: Install Tauri system dependencies
         run: |
@@ -64,6 +69,14 @@ jobs:
       - name: Install the Tauri CLI
         if: steps.tauri-cli.outputs.cache-hit != 'true'
         run: cargo install tauri-cli --version "=${TAURI_CLI_VERSION}" --locked
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run backend command tests
+        working-directory: ferrum_gui
+        run: cargo test --locked
+      - name: Run UI tests (Node, no dependencies)
+        run: for t in ferrum_gui/ui/tests/*.test.js; do node "$t" || exit 1; done
       - name: Build the bundles
         working-directory: ferrum_gui
         env:

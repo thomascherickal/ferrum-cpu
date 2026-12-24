@@ -33,6 +33,19 @@ pub(crate) fn seeds() -> Vec<(&'static str, Vec<u8>)> {
         .save_checkpoint(&Rng::new(1));
     let net = TransformerNet::new(270, 8, 16, 2, 32, 1, &mut Rng::new(1)).unwrap();
     let tok = ByteBpeTokenizer::train(&"the cat sat on the mat. ".repeat(20), 280).unwrap();
+    let tf_path =
+        std::env::temp_dir().join(format!("ferrum_fuzz_seed_{}.gguf", std::process::id()));
+    let tf_meta = TokenFileMeta {
+        vocab_size: 270,
+        eos_id: Some(269),
+        tokenizer_sha256: "0".repeat(64),
+    };
+    write_token_file(tf_path.to_str().unwrap(), &tf_meta, |sink| {
+        sink.push(&[1, 2, 3, 269, 4, 5, 6, 7])
+    })
+    .unwrap();
+    let token_file = std::fs::read(&tf_path).unwrap();
+    let _ = std::fs::remove_file(&tf_path);
     vec![
         ("gpt2-f32", bpe.to_bytes().unwrap()),
         ("gpt2-int8", bpe.to_bytes_quantized().unwrap()),
@@ -42,5 +55,6 @@ pub(crate) fn seeds() -> Vec<(&'static str, Vec<u8>)> {
         ("fckp", net.save_checkpoint(&Rng::new(1))),
         ("flck", flck),
         ("tokenizer", tok.to_gguf_bytes()),
+        ("token-file", token_file),
     ]
 }

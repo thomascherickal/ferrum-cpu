@@ -10,14 +10,17 @@ cd "$(dirname "$0")/.."
 tokens=${2:-2e5}
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
-cargo build --release -q -p slm_cli
-bin=./target/release/train_transformer
+CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}" \
+  CARGO_PROFILE_RELEASE_LTO="${CARGO_PROFILE_RELEASE_LTO:-off}" \
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CARGO_PROFILE_RELEASE_CODEGEN_UNITS:-16}" \
+  cargo build --release -q -p slm_cli
+bin="${CARGO_TARGET_DIR:-target}/release/train_transformer"
 cfg=(--context 128 --embed 96 --heads 4 --blocks 3 --hidden 320 --vocab 1024)
 # Document separators are stripped so generation never stops early on EOS.
 strip() { sed 's/<|endoftext|>//g'; }
 head -c 300000 "$corpus" | strip > "$out/train.txt"
 tail -c 30000 "$corpus" | strip > "$out/heldout.txt"
-now() { date +%s.%N; }
+now() { python3 -c 'import time; print(f"{time.monotonic():.6f}")'; }
 echo "== threads: ${FERRUM_NUM_THREADS:-auto}"
 s=$(now)
 $bin train "$out/train.txt" "$out/m.gguf" "${cfg[@]}" --tokens "$tokens" --lr 5e-3 \

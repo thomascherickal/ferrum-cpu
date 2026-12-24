@@ -9,10 +9,10 @@ Ferrum enforces automated coverage gates via `scripts/coverage.sh`. All suites e
 
 | Test Suite | Target Scope | Line Coverage | Function Coverage | Region / Branch Coverage | Suite Duration | Gate Status |
 |---|---|---|---|---|---|---|
-| **Rust Workspace** | `scripts/coverage.sh --rust` | **99.89%** (34,967 / 35,007) | **99.92%** (3,813 / 3,816) | 99.00% (68,795 / 69,489) | ~4m 15s | **PASS** (Floor: 99.0%) |
-| **Ferrum GUI Backend** | `scripts/coverage.sh --gui` | **100.00%** (6,472 / 6,472) | **100.00%** (711 / 711) | 99.11% (11,539 / 11,643) | ~21s | **PASS** (Floor: 100.0%) |
-| **Frontend UI (DOM / Node)** | `scripts/coverage.sh --js` | **100.00%** (14 / 14 files) | **100.00%** | 93.81% (branch) | ~6s | **PASS** (Floor: 100.0%) |
-| **Evaluation Suite (Python)**| `scripts/coverage.sh --py` | **100.00%** (153 / 153 stmts) | **100.00%** | 100.00% | ~6s | **PASS** (Floor: 100.0%) |
+| **Rust Workspace** | `scripts/coverage.sh --rust` | **99.89%** (34,967 / 35,007) | **99.92%** (3,813 / 3,816) | 99.00% (68,795 / 69,489) | ~4m 15s | **PASS** (CI Floor: 99%) |
+| **Ferrum GUI Backend** | `scripts/coverage.sh --gui` | **100.00%** (6,472 / 6,472) | **100.00%** (711 / 711) | 99.11% (11,539 / 11,643) | ~21s | **PASS** (CI Floor: 98%) |
+| **Frontend UI (DOM / Node)** | `scripts/coverage.sh --js` | **100.00%** (14 / 14 files) | **100.00%** | 93.81% (branch) | ~6s | **PASS** (CI Floor: 98%) |
+| **Evaluation Suite (Python)**| `scripts/coverage.sh --py` | **100.00%** (153 / 153 stmts) | **100.00%** | 100.00% | ~6s | **PASS** (CI Floor: 100%) |
 | **Combined Full Suite** | `scripts/coverage.sh --all` | **> 99.9% Overall** | **> 99.9% Overall** | **> 98.9% Overall** | **~4m 50s** | **ALL GATES PASS** |
 
 ### Automated Test Count Breakdown
@@ -27,7 +27,7 @@ Ferrum enforces automated coverage gates via `scripts/coverage.sh`. All suites e
 | `ferrum_gui` (Rust) | 212 (211 lib + 1 bin) | 13 | 0 | 225 | 100% |
 | `ferrum_gui` (UI Node) | 20 test files (352+ DOM checks) | — | — | 352+ | 100% |
 | `eval/lighteval` (Python)| 64 (46 pass, 18 mock skip) | — | — | 64 | 100% |
-| **Total Automated Tests** | **1,248** | **175** | **2** | **1,422+** | **100% (0 fail)** |
+| **Total Automated Tests** | **1,664+** | **175** | **2** | **1,841+** | **100% (0 fail)** |
 
 ---
 
@@ -39,8 +39,8 @@ To avoid OOM failures on constrained machines, Ferrum uses dual-path input proce
 |---|---|---|---|---|
 | **In-Memory Training** | Corpus < 8 MiB | O(N) text buffer in RAM | Zero temporary disk files | `GenerativeSLM::train_transformer` |
 | **Disk Streaming Training**| Corpus >= 8 MiB | O(1) RAM bound (64 KiB I/O buffer) | Atomic `.flck` / `TokenFile` | `GenerativeSLM::train_transformer_from_path` |
-| **Token Corpus Format** | Any size `.gguf` tokens | O(1) memory-mapped page reads | Zero text parsing overhead | `Input::TokenFile` / `TokenFileReader` |
-| **KV Cache Allocation** | Dynamic per context | 2 x L x B x H x D x S bytes | Pre-allocated tensor buffers | `ferrum_core::kv_cache` |
+| **Token Corpus Format** | Any size `.gguf` tokens | O(1) `Read + Seek` window streaming | Zero text parsing overhead | `TokenFile` (`TokenFileReader`) |
+| **KV Cache Allocation** | Dynamic per context | 2 x L x B x H x D x S bytes | Pre-allocated tensor buffers | `ferrum_core::layer::transformer::KvCache` |
 
 ---
 
@@ -51,11 +51,11 @@ The GUI supports two distinct operational modes dynamically toggled via `#uiMode
 | Feature / Dimension | Beginner Mode | Expert Mode |
 |---|---|---|
 | **Target User** | First-time model trainers & students | ML engineers & system practitioners |
-| **Visible Tabs** | Train, Generate, Evaluate, Help | Train, Generate, Evaluate, Fine-tune, Export, Serve, Tokenize, Prepare, GGUF, System, Hardware, Settings |
-| **Architecture Selection** | Guided Presets (`Micro`, `Tiny`, `Small`, `Custom`) | Raw layer, head, embedding, and tie-word-embedding knobs |
+| **Visible Tabs** | Datasets, Train, Generate, Evaluate, GGUF, Capable | Beginner tabs + Prepare, Models, Fine-tune, Export, Serve, System |
+| **Architecture Selection** | Guided Presets (`Tiny`, `Small`, `Medium`, `Custom`) | Raw layer, head, embedding, and tie-word-embedding knobs |
 | **Hyperparameter Inputs** | Auto-calculated learning rates, batch sizes, steps | Custom learning rate schedules, warmup, Adam beta1/beta2, weight decay |
 | **Precision Controls** | Recommended `int8` default | Full selection: `f32`, `int8`, `int4`, and custom quantization scales |
-| **Serving & Sysfs** | Concealed | Port, CORS, max concurrent streams, thread affinity, sysfs governor |
+| **Serving & System** | Concealed | Serve tab (host, port, precision, repetition penalty, auth token, force) & System info |
 | **Persistence** | Persisted across reloads in `localStorage` | Persisted across reloads in `localStorage` |
 | **Contrast & Styling** | Dark mode native, `#ffffff` on `var(--bg2)` | Dark mode native, `#ffffff` on `var(--bg2)` |
 

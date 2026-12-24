@@ -25,6 +25,11 @@ fn tokenizer_matches_llama_cpp() {
             .args(["-m", f.to_str().unwrap(), "-p", s, "--ids", "--log-disable"])
             .output()
             .unwrap();
+        assert!(
+            out.status.success() || s.is_empty(),
+            "llama-tokenize failed for {s:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
         let txt = String::from_utf8_lossy(&out.stdout);
         let got: Vec<usize> = txt
             .trim()

@@ -4,18 +4,20 @@
 metrics_py_docs() {
   cat <<'PYEOF'
 
-## 8. Documentation Naming Audit
+## 8. Tracked Documentation Audit
 
-All project documentation files strictly adhere to lowercase naming with hyphens (`*.md`):
+Core project documentation files tracked in the repository:
 
-| File Path | Status | Verification Check |
+| File Path | Status | Role |
 |---|---|---|
-| `METRICS.md` | Tracked | Valid lowercase markdown file |
-| `STATUS.md` | Tracked | Valid lowercase markdown file |
-| `MANUAL.md` | Tracked | Valid lowercase markdown file |
-| `README.md` | Tracked | Valid lowercase markdown file |
-| `AGENTS.md` | Tracked | Valid lowercase markdown file |
-| `docs/*.md` | 100% Standardized | Verified 0 uppercase `.MD` files in git index |
+| `README.md` | Tracked | Project overview, quick start, and auto-generated metrics summary |
+| `MANUAL.md` | Tracked | Full CLI, library, server, LightEval, and GUI reference manual |
+| `STATUS.md` | Tracked | Current snapshot, capability assessment, known issues, and roadmap |
+| `SAMPLES.md` | Tracked | Ten executed end-to-end walk-throughs |
+| `GLOSSARY.md` | Tracked | Beginner's guide to LLM terminology |
+| `METRICS.md` | Tracked | Generated software and repository metrics report |
+| `AGENTS.md` | Tracked | Project rules and agent guidelines (`CLAUDE.md`/`GEMINI.md` symlinks) |
+| `docs/*.md` | Tracked | Tutorials, gap report, audit report, and capability/coverage reports |
 
 ---
 
