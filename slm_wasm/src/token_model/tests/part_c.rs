@@ -36,3 +36,16 @@ fn cached_log_probabilities_sum_to_the_librarys_rolling_score() {
         with_next[1..].to_vec()
     );
 }
+
+#[test]
+fn sample_from_probs_stable_at_low_temp_and_prime_rolls_back_on_error() {
+    let (mut m, ctx, _) = setup();
+    // Max prob 0.25 at temp 0.01 previously underflowed to 0/0 NaN and returned last index (3).
+    assert_eq!(m.sample_from_probs(&[0.2, 0.25, 0.2, 0.1], 0.01, 0.5), 1);
+    assert_eq!(m.sample_from_probs(&[-1.0, -2.0], 1.0, 0.5), 0);
+    // +inf rejected and mid-context error resets cache_pos to 0.
+    let mut bad = ctx[..4].to_vec();
+    bad[2] = f32::INFINITY;
+    assert!(m.prime(&bad).is_err());
+    assert_eq!(m.cached_len(), 0);
+}

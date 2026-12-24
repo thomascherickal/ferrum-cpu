@@ -6,11 +6,8 @@ impl TokenModel {
         if meta.task != TaskType::TransformerSLM {
             return Err("Expected TransformerSLM task type".to_string());
         }
-        // Count transformer blocks, extract num_heads, and build one KV cache
-        // per block for the incremental generation path.
-        let mut num_blocks = 0usize;
-        let mut num_heads = 4usize; // default
-        let mut caches = Vec::new();
+        // Count transformer blocks, extract num_heads, and build one KV cache per block.
+        let (mut num_blocks, mut num_heads, mut caches) = (0usize, 4usize, Vec::new());
         for layer in model.layers() {
             if let Some(tb) = layer.as_any().downcast_ref::<TransformerBlock>() {
                 if num_blocks == 0 {
@@ -30,26 +27,6 @@ impl TokenModel {
             caches,
             cache_pos: 0,
         })
-    }
-
-    pub(crate) fn metadata(&self) -> String {
-        self.meta_json.clone()
-    }
-
-    pub(crate) fn num_heads(&self) -> usize {
-        self.num_heads
-    }
-
-    pub(crate) fn vocab_size(&self) -> usize {
-        self.vocab_size
-    }
-
-    pub(crate) fn context_len(&self) -> usize {
-        self.context_len
-    }
-
-    pub(crate) fn num_layers(&self) -> usize {
-        self.num_blocks
     }
 
     /// Next-token probabilities for exactly `context_len` token ids (as f32).
@@ -81,18 +58,27 @@ impl TokenModel {
                 context.len()
             ));
         }
-        for c in &mut self.caches {
-            c.clear();
-        }
-        self.cache_pos = 0;
+        let reset = |s: &mut Self| {
+            for c in &mut s.caches {
+                c.clear();
+            }
+            s.cache_pos = 0;
+        };
+        reset(self);
         let mut probs = Vec::new();
         for &tok in context {
-            // `as usize` saturates: a negative or NaN id would silently become token 0.
             let id = tok.round();
-            if id.is_nan() || id < 0.0 {
+            if !id.is_finite() || id < 0.0 {
+                reset(self);
                 return Err(format!("Token id {tok} is not a non-negative number"));
             }
-            probs = self.feed_token(id as usize)?;
+            match self.feed_token(id as usize) {
+                Ok(p) => probs = p,
+                Err(e) => {
+                    reset(self);
+                    return Err(e);
+                }
+            }
         }
         Ok(probs)
     }

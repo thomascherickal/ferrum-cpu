@@ -31,9 +31,11 @@ async function generate(m) {
   slm.start(m.prompt, m.max_tokens, m.temperature, m.top_k, m.top_p,
     m.repetition_penalty, m.seed, m.stop || []);
   let text = "";
+  let tokens = 0;
   let sliceStart = t0;
   for (let c; run === mine && (c = slm.next_chunk()) !== undefined; ) {
     text += c;
+    tokens = slm.tokens_generated();
     if (performance.now() - sliceStart >= SLICE_MS) {
       say({ type: "chunk", text });
       text = "";
@@ -43,13 +45,17 @@ async function generate(m) {
   }
   const cancelled = run !== mine;
   if (text && !cancelled) say({ type: "chunk", text });
-  say({ type: "done", tokens: slm.tokens_generated(), ms: performance.now() - t0, cancelled });
+  say({ type: "done", tokens, ms: performance.now() - t0, cancelled });
 }
 
 self.onmessage = async ({ data: m }) => {
   try {
     await ready;
     if (m.type === "load") {
+      run++;
+      const prev = slm;
+      slm = null;
+      if (prev && typeof prev.free === "function") prev.free();
       slm = new Slm(new Uint8Array(m.bytes));
       self.postMessage({ type: "ready", info: slm.info() });
     } else if (m.type === "generate") {

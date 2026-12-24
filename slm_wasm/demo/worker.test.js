@@ -64,6 +64,18 @@ test("worker message protocol", async () => {
   w.post({ type: "load", bytes: new ArrayBuffer(1) });
   await w.wait((m) => m.type === "error");
   assert.strictEqual(w.out[0].message, "");
+  // Reload frees the previous Slm instance and cancels any in-flight generation.
+  let freed = 0;
+  const Tracked = class extends fakeSlm(20, 35) { free() { freed += 1; } };
+  w = boot(Tracked);
+  w.post({ type: "load", bytes: new ArrayBuffer(4) });
+  await w.wait((m) => m.type === "ready");
+  w.post(gen);
+  await w.wait((m) => m.type === "chunk");
+  w.post({ type: "load", bytes: new ArrayBuffer(4) });
+  await w.wait((m) => m.type === "done" && m.id === 1);
+  assert.strictEqual(freed, 1);
+  assert(w.out.some((m) => m.type === "done" && m.id === 1 && m.cancelled));
   // Unknown message types are ignored cleanly (covering the final else-if fallthrough).
   w.post({ type: "noop" });
   await new Promise((r) => setImmediate(r));
