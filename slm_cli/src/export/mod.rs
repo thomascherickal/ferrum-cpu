@@ -15,6 +15,16 @@ pub(crate) fn cmd_export_gguf(args: &Args) -> Result<(), Box<dyn std::error::Err
     require_resume_file(args.value("resume"), ".flck")?;
     let in_path = &args.positional[0];
     let out_path = &args.positional[1];
+    // Whitespace-only --resume means "none".
+    let resume = args
+        .value("resume")
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    check_distinct_paths(&[
+        ("the input", in_path),
+        ("the output", out_path),
+        ("--resume", resume.unwrap_or("")),
+    ])?;
     check_writable(out_path)?;
     let quant_name = args.value("quant").unwrap_or("q8_0");
     let quant =
@@ -27,12 +37,6 @@ pub(crate) fn cmd_export_gguf(args: &Args) -> Result<(), Box<dyn std::error::Err
         g.version,
         g.architecture().unwrap_or("?")
     );
-
-    // Whitespace-only --resume means "none".
-    let resume = args
-        .value("resume")
-        .map(|s| s.trim())
-        .filter(|s| !s.is_empty());
 
     check_export_memory(args, &g, quant, resume)?;
 

@@ -34,12 +34,11 @@ fn find_tool_order() {
     assert_eq!(go(None, Some(&env), Some(&pv), Some(&fb)).unwrap(), env);
     assert_eq!(go(None, None, Some(&pv), Some(&fb)).unwrap(), path_tool);
     assert_eq!(go(None, None, None, Some(&fb)).unwrap(), fb);
-    // A flag/env that points nowhere falls through to the next place.
+    // An env var that points nowhere falls through, but an explicit --bin fails immediately.
     let gone = d.join("gone");
-    assert_eq!(
-        go(Some(&gone), Some(&gone), Some(&pv), None).unwrap(),
-        path_tool
-    );
+    assert_eq!(go(None, Some(&gone), Some(&pv), None).unwrap(), path_tool);
+    let e = go(Some(&gone), Some(&env), Some(&pv), Some(&fb)).unwrap_err();
+    assert!(e.contains("--bin") && e.contains(s(&gone)), "{e}");
 }
 
 #[test]
@@ -47,7 +46,7 @@ fn find_tool_not_found_lists_all_four_places() {
     let d = tmp("find_none");
     let gone = d.join("gone");
     let e = find_tool_in(
-        Some("/x/flagbin"),
+        None,
         Some("/x/envbin"),
         "FERRUM_FOO",
         Some(d.as_os_str()),
@@ -57,7 +56,7 @@ fn find_tool_not_found_lists_all_four_places() {
     .unwrap_err();
     for want in [
         "'mytool'",
-        "--bin: /x/flagbin",
+        "--bin: not set",
         "$FERRUM_FOO: /x/envbin",
         "PATH",
         s(&gone),

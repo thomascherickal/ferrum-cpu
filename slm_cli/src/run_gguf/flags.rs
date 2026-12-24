@@ -35,16 +35,21 @@ pub(super) fn parse_flags(args: &Args) -> Result<Flags, Box<dyn std::error::Erro
 pub(super) fn precision(args: &Args) -> Result<Precision<'_>, Box<dyn std::error::Error>> {
     // A fine-tune checkpoint holds f32 weights, so applying one forces an f32
     // load regardless of --quant.
-    let resume = args.value("resume").map(String::from);
+    let resume = args
+        .value("resume")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(String::from);
     let quant = args.value("quant").unwrap_or("int4");
+    let parsed = ferrum_core::memory::import_precision(quant)
+        .ok_or_else(|| format!("--quant must be int4|int8|f32 (got '{quant}')"))?;
     let prec = if resume.is_some() {
         if quant != "int4" && quant != "f32" && quant != "none" {
             eprintln!("note: --resume applies f32 fine-tuned weights; ignoring --quant {quant}");
         }
         None
     } else {
-        ferrum_core::memory::import_precision(quant)
-            .ok_or_else(|| format!("--quant must be int4|int8|f32 (got '{quant}')"))?
+        parsed
     };
     Ok((resume, quant, prec))
 }

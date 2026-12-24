@@ -15,11 +15,17 @@ pub fn expand_inputs(inputs: &[String], outdir: &Path) -> std::io::Result<Vec<Pa
         p: &Path,
         top: bool,
         inside_out: &dyn Fn(&Path) -> bool,
+        visited: &mut std::collections::HashSet<PathBuf>,
         out: &mut Vec<PathBuf>,
     ) -> std::io::Result<()> {
         if p.is_dir() {
             if !top && inside_out(p) {
                 return Ok(());
+            }
+            if let Ok(canon) = std::fs::canonicalize(p) {
+                if !visited.insert(canon) {
+                    return Ok(());
+                }
             }
             let ctx = |e: std::io::Error| {
                 std::io::Error::new(e.kind(), format!("cannot read {}: {e}", p.display()))
@@ -30,7 +36,7 @@ pub fn expand_inputs(inputs: &[String], outdir: &Path) -> std::io::Result<Vec<Pa
                     .file_name()
                     .is_some_and(|n| n.to_string_lossy().starts_with('.'))
                 {
-                    walk(&e, false, inside_out, out)?;
+                    walk(&e, false, inside_out, visited, out)?;
                 }
             }
         } else if p.is_file() {
@@ -52,6 +58,7 @@ pub fn expand_inputs(inputs: &[String], outdir: &Path) -> std::io::Result<Vec<Pa
         }
         Ok(())
     }
+    let mut visited = std::collections::HashSet::new();
     let mut out = Vec::new();
     for i in inputs {
         let p = Path::new(i);
@@ -61,7 +68,7 @@ pub fn expand_inputs(inputs: &[String], outdir: &Path) -> std::io::Result<Vec<Pa
                 format!("input {i} does not exist"),
             ));
         }
-        walk(p, true, &inside_out, &mut out)?;
+        walk(p, true, &inside_out, &mut visited, &mut out)?;
     }
     out.sort();
     Ok(out)

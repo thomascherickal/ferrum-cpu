@@ -15,7 +15,8 @@ pub(super) fn lms_tool(bin: Option<&str>) -> Result<PathBuf, String> {
 
 /// `path` ends with `suffix` on a `/` boundary (`xferrum/m` does not match `ferrum/m`).
 pub(super) fn path_matches(path: &str, suffix: &str) -> bool {
-    path.strip_suffix(suffix)
+    let norm = path.replace('\\', "/");
+    norm.strip_suffix(suffix)
         .is_some_and(|head| head.is_empty() || head.ends_with('/'))
 }
 

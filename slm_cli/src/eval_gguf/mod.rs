@@ -26,7 +26,10 @@ pub(crate) fn cmd_eval_gguf(args: &Args) -> Result<(), Box<dyn std::error::Error
         check_writable(json)?;
     }
     let (path, text_path) = (&args.positional[0], &args.positional[1]);
-    let resume = args.value("resume");
+    let resume = args
+        .value("resume")
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
     let quant = args.value("quant").unwrap_or("f32");
     let prec = ferrum_core::memory::import_precision(quant)
         .ok_or_else(|| format!("--quant must be f32|int8|int4 (got '{quant}')"))?;

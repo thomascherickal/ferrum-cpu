@@ -8,15 +8,16 @@ pub(super) fn find_tool_in(
     name: &str,
     fallback: Option<PathBuf>,
 ) -> Result<PathBuf, String> {
-    let from_flag = flag.map(PathBuf::from);
+    if let Some(f) = flag {
+        let p = PathBuf::from(f);
+        if p.is_file() {
+            return Ok(p);
+        }
+        return Err(format!("--bin '{f}' does not exist or is not a file"));
+    }
     let from_env = env_val.map(PathBuf::from);
     let from_path = path_var.and_then(|p| scan_path(p, name, cfg!(windows)));
-    let candidates = [
-        from_flag.clone(),
-        from_env.clone(),
-        from_path,
-        fallback.clone(),
-    ];
+    let candidates = [from_env.clone(), from_path, fallback.clone()];
     if let Some(found) = candidates.iter().flatten().find(|c| c.is_file()) {
         return Ok(found.clone());
     }
@@ -25,9 +26,8 @@ pub(super) fn find_tool_in(
             .map_or("not set".into(), |p| p.display().to_string())
     };
     Err(format!(
-        "cannot find '{name}'. Checked: (1) --bin: {}; (2) ${env}: {}; (3) PATH; (4) default \
-         location: {}",
-        show(&from_flag),
+        "cannot find '{name}'. Checked: (1) --bin: not set; (2) ${env}: {}; (3) PATH; (4) \
+         default location: {}",
         show(&from_env),
         show(&fallback)
     ))

@@ -72,3 +72,16 @@ fn expand_inputs_skips_the_output_dir_and_refuses_files_inside_it() {
     assert_eq!(got.len(), 3);
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[cfg(unix)]
+#[test]
+fn expand_inputs_skips_symlink_cycles_without_recursing_forever() {
+    let d = tmpdir("cycle");
+    let sub = d.join("sub");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("a.txt"), b"a").unwrap();
+    std::os::unix::fs::symlink(&d, sub.join("loop")).unwrap();
+    let got = expand_inputs(&[d.to_string_lossy().into()], Path::new("/nonexistent-out")).unwrap();
+    assert_eq!(got, vec![sub.join("a.txt")]);
+    let _ = std::fs::remove_dir_all(&d);
+}

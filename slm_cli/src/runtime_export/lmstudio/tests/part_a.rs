@@ -81,3 +81,18 @@ fn lmstudio_preview_lists_both_commands_and_validates_the_repo() {
         .contains("<publisher>/<name>"));
     assert_eq!(default_lmstudio_repo(&model), "ferrum/m");
 }
+
+#[test]
+fn path_matches_normalizes_windows_separators() {
+    assert!(path_matches(
+        r"C:\models\ferrum\m\m.gguf",
+        "ferrum/m/m.gguf"
+    ));
+    assert!(path_matches(r"ferrum\m\m.gguf", "ferrum/m/m.gguf"));
+    assert!(!path_matches(r"xferrum\m\m.gguf", "ferrum/m/m.gguf"));
+    let json = r#"[{"modelKey":"ferrum/m","path":"C:\\lms\\ferrum\\m\\m.gguf"}]"#;
+    assert_eq!(
+        model_key_for(json, "ferrum/m/m.gguf").as_deref(),
+        Some("ferrum/m")
+    );
+}

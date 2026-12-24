@@ -20,7 +20,11 @@ pub(super) fn trainer(
     tr.set_qat(hp.qat);
 
     // 5. Resume optimizer state if requested (continues where a prior run stopped).
-    let rng = if let Some(ckpt) = args.value("resume") {
+    let resume = args
+        .value("resume")
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    let rng = if let Some(ckpt) = resume {
         let bytes = crate::util::fmt_err(
             std::fs::read(ckpt),
             &format!("cannot read checkpoint {ckpt}"),

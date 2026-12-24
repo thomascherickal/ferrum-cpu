@@ -10,10 +10,11 @@ impl Tally {
         raw: &[u8],
         offset: u64,
     ) -> Result<(), String> {
+        let mut repaired = false;
         let text = match std::str::from_utf8(raw) {
             Ok(s) => std::borrow::Cow::Borrowed(s),
             Err(_) if o.lossy => {
-                self.lossy_repaired += 1;
+                repaired = true;
                 String::from_utf8_lossy(raw)
             }
             Err(e) => {
@@ -81,6 +82,9 @@ impl Tally {
                 self.uniq.extend(doc.chars());
                 self.lines += doc.lines().count() as u64;
                 self.words += doc.split_whitespace().count() as u64;
+            }
+            if repaired {
+                self.lossy_repaired += 1;
             }
             self.splits[which].write(doc)?;
         }

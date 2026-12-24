@@ -21,6 +21,21 @@ pub(super) fn checked_config(
             "note: reusing {tok}; if it was trained without --val it has seen the validation text"
         );
     }
+    if let (Some(res), Some(ck)) = (
+        args.value("resume")
+            .map(str::trim)
+            .filter(|s| !s.is_empty()),
+        args.value("checkpoint")
+            .map(str::trim)
+            .filter(|s| !s.is_empty()),
+    ) {
+        if res != ck {
+            return Err(format!(
+                "cannot pass both --resume ({res}) and --checkpoint ({ck}) with different paths"
+            )
+            .into());
+        }
+    }
     let preset = crate::preset::selected(args)?;
     let mut cfg = args.config();
     // Only a run that writes a checkpoint needs the corpus identity.

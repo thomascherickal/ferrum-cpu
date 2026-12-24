@@ -84,6 +84,7 @@ fn scores_every_token_and_honours_bos_and_the_window() {
         "a 4-token window sees less context than the default 16"
     );
     assert_eq!(scored(&t, &model, &text, &["--quant", "int8"]).0, 21);
+    assert_eq!(scored(&t, &model, &text, &["--resume", "   "]).0, 21);
     let bos = [
         ("tokenizer.ggml.bos_token_id", MetaValue::U32(27)),
         ("tokenizer.ggml.add_bos_token", MetaValue::Bool(true)),

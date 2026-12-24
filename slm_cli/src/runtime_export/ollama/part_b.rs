@@ -1,5 +1,17 @@
 use super::*;
 
+pub(super) fn validate_ollama_name(name: &str) -> Result<(), String> {
+    if name.is_empty()
+        || name.starts_with('-')
+        || name.contains("..")
+        || name.contains('\\')
+        || name.chars().any(char::is_control)
+    {
+        return Err(format!("invalid Ollama model name '{name}'"));
+    }
+    Ok(())
+}
+
 /// `ollama create <name> -f <Modelfile>` for `model`. `cancelled` is polled once, before the tool
 /// starts (a running `ollama create` cannot be interrupted).
 pub fn ollama_run(
@@ -8,15 +20,22 @@ pub fn ollama_run(
     bin: Option<&str>,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<OllamaRun, String> {
+    validate_ollama_name(name)?;
     let modelfile = modelfile_for(model)?;
     let tool = ollama_tool(bin)?;
     if cancelled() {
         return Err(CANCELLED.into());
     }
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let dir = std::env::temp_dir().join(format!("ferrum_modelfile_{}_{n}", std::process::id()));
-    path_err(std::fs::create_dir_all(&dir), &dir)?;
+    let dir = loop {
+        let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let d = std::env::temp_dir().join(format!("ferrum_modelfile_{}_{n}", std::process::id()));
+        match std::fs::create_dir(&d) {
+            Ok(()) => break d,
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return path_err(Err(e), &d),
+        }
+    };
     let mf = dir.join(format!("{}.Modelfile", name.replace('/', "_")));
     path_err(std::fs::write(&mf, &modelfile), &mf)?;
     let args: [&OsStr; 4] = [

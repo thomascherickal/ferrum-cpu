@@ -68,3 +68,25 @@ fn every_rejection_reason_is_counted_in_the_manifest() {
     ));
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn lossy_repaired_counts_only_kept_documents() {
+    let d = tmpdir("lossy_kept");
+    let data = b"ok\xff<|endoftext|>a valid kept document<|endoftext|>dup \xff doc<|endoftext|>dup \xff doc";
+    std::fs::write(d.join("in.txt"), data).unwrap();
+    let o = PrepareOptions {
+        lossy: true,
+        min_chars: 5,
+        dedup: true,
+        ..opts(
+            vec![d.join("in.txt").to_string_lossy().into()],
+            &d.join("out"),
+        )
+    };
+    let rep = run(&o).unwrap();
+    // "ok\xff" is too_short, second "dup \xff doc" is duplicate -> only 1 repaired doc kept.
+    assert_eq!(rep.lossy_repaired, 1);
+    assert_eq!(rep.rejected["too_short"], 1);
+    assert_eq!(rep.rejected["duplicate"], 1);
+    let _ = std::fs::remove_dir_all(&d);
+}

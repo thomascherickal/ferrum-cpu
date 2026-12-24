@@ -54,3 +54,19 @@ fn text_prompts_generate_at_every_precision_and_an_empty_one_is_refused() {
     let e = crate::memory::with_available_memory_override(10, || err(run(&[&model, "abc"])));
     assert!(e.contains("resident memory"));
 }
+
+#[test]
+fn resume_whitespace_is_none_and_quant_is_validated_with_resume() {
+    let t = Tmp::new("rungguf_resume");
+    let ckpt = t.write("c.flck", b"stub");
+    let a = args(
+        "run-gguf",
+        &["m.gguf", "--resume", "   ", "--quant", "int8"],
+    );
+    let (res, quant, prec) = flags::precision(&a).unwrap();
+    assert_eq!((res, quant), (None, "int8"));
+    assert!(prec.is_some());
+
+    let e = err(run(&["m.gguf", "--resume", &ckpt, "--quant", "bad"]));
+    assert_eq!(e, "--quant must be int4|int8|f32 (got 'bad')");
+}

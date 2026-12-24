@@ -38,3 +38,18 @@ fn ram_guard_refuses_insufficient_memory() {
     });
     assert!(e.contains("peak memory"));
 }
+
+#[test]
+fn distinct_paths_refuses_clobbering_input_or_resume() {
+    let t = crate::test_util::Tmp::new("export_distinct");
+    let model = t.write("m.gguf", crate::test_fixtures::tiny_llama_gguf(None, &[]));
+    let ckpt = t.write("c.flck", b"stub");
+    let run = |raw: &[&str]| {
+        let a = crate::test_util::args("export-gguf", raw);
+        cmd_export_gguf(&a).unwrap_err().to_string()
+    };
+    let e = run(&[&model, &model]);
+    assert!(e.contains("the input") && e.contains("the output"), "{e}");
+    let e = run(&[&model, &ckpt, "--resume", &ckpt]);
+    assert!(e.contains("the output") && e.contains("--resume"), "{e}");
+}

@@ -45,3 +45,28 @@ fn the_corpus_must_fill_one_window_capped_at_the_context() {
     let e = err(finetune(&[&model, &one, &out, "--seq", "1"]));
     assert!(e.starts_with("corpus has 1 tokens but --seq is 2;"), "{e}");
 }
+
+#[test]
+fn whitespace_resume_is_treated_as_none() {
+    let t = Tmp::new("finetune_blank_resume");
+    let model = t.write("m.gguf", tiny_llama_gguf(Some(&letter_vocab()), &[]));
+    let corpus = t.write("c.txt", "abc abc abc abc abc abc");
+    let out = t.path("o.flck");
+    finetune(&[
+        &model,
+        &corpus,
+        &out,
+        "--epochs",
+        "1",
+        "--batch",
+        "2",
+        "--seq",
+        "6",
+        "--threads",
+        "1",
+        "--resume",
+        "   ",
+    ])
+    .unwrap();
+    assert!(std::path::Path::new(&out).is_file());
+}

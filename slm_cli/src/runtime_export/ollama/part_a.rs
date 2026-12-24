@@ -17,10 +17,10 @@ pub fn ollama_modelfile(abs_model: &Path, s: &GgufSummary) -> String {
 pub(super) fn absolute_checked(model: &Path) -> Result<PathBuf, String> {
     let abs = path_err(std::path::absolute(model), model)?;
     let s = abs.to_string_lossy();
-    if s.contains('"') || s.contains('\n') {
+    if s.contains('"') || (!cfg!(windows) && s.contains('\\')) || s.chars().any(char::is_control) {
         return Err(format!(
-            "{s}: path contains a double quote or newline, which a Modelfile cannot quote; \
-             rename the file"
+            "{s}: path contains a quote, backslash or control character, which a Modelfile \
+             cannot quote; rename the file"
         ));
     }
     Ok(abs)

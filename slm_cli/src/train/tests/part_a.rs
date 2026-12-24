@@ -44,6 +44,10 @@ fn arguments_are_checked_before_training() {
         "nothing written on an error"
     );
     assert!(err(train(&[&t.path("none.txt"), &m])).starts_with("cannot read corpus "));
+    let ck1 = t.write("a.fckp", b"stub");
+    let ck2 = t.path("b.fckp");
+    let e = bad(&["--resume", &ck1, "--checkpoint", &ck2]);
+    assert!(e.contains("--resume") && e.contains("--checkpoint"), "{e}");
 }
 
 #[test]
