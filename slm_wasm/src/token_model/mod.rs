@@ -10,6 +10,6 @@ mod tests;
 mod part_a;
 mod part_b;
 mod part_c;
-mod part_d;
+mod sampling;
 
 pub(crate) use part_a::*;

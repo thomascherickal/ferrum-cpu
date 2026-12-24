@@ -267,6 +267,11 @@ skills. When the user states a new rule, add it here.
       after a green suite, as rule 7 says, needs no per-push confirmation in
       this repo. Force-push stays forbidden.
 
+23. **Descriptive file names (2026-12-24).** Name every new or split file
+    after what it contains (e.g., `sampling.rs`, `validation.rs`, `dims.rs`),
+    never generic placeholders like `part_a.rs`, `part_b.rs`, `part_1.rs`, or
+    `part_2.rs`.
+
 ## Hard constraints
 
 Do not break these; they are the product's selling points.
