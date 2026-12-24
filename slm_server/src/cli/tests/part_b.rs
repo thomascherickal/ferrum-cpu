@@ -52,17 +52,10 @@ fn token_and_allow_unauthenticated_flags() {
 
 #[test]
 fn loopback_hosts() {
-    for h in ["127.0.0.1", "::1", "localhost", "LocalHost"] {
+    for h in ["127.0.0.1", "127.0.0.2", "::1", "localhost", "LocalHost"] {
         assert!(is_loopback(h), "{h}");
     }
-    for h in [
-        "0.0.0.0",
-        "::",
-        "192.168.1.5",
-        "example.com",
-        "127.0.0.2",
-        "",
-    ] {
+    for h in ["0.0.0.0", "::", "192.168.1.5", "example.com", ""] {
         assert!(!is_loopback(h), "{h}");
     }
 }

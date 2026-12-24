@@ -17,6 +17,8 @@ use std::sync::Arc;
 #[cfg(test)]
 mod tests;
 
+mod guards;
 mod part_a;
 
+use guards::*;
 pub use part_a::*;

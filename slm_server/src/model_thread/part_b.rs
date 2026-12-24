@@ -36,3 +36,24 @@ pub(crate) fn spawn(
         .map_err(|_| "model thread died while loading".to_string())??;
     Ok((tx, info, weak))
 }
+
+/// The job channel, the model's info, and a liveness flag (dead once the thread exits).
+pub(crate) type Spawned = (mpsc::Sender<Job>, Info, Weak<()>);
+
+/// Load Ferrum model-file `bytes` on a dedicated thread (see [`spawn`]).
+pub(crate) fn spawn_model_thread(bytes: Vec<u8>) -> Result<Spawned, String> {
+    spawn(move || load(ModelFile::Ferrum(bytes)))
+}
+
+/// [`spawn_model_thread`] with the loader injected (a test seam for load failures and panics).
+#[cfg(test)]
+pub(super) fn spawn_with(
+    bytes: Vec<u8>,
+    load: impl FnOnce(&[u8]) -> ferrum_core::Result<ferrum_core::GenerativeSLM> + Send + 'static,
+) -> Result<Spawned, String> {
+    spawn(move || {
+        let m = load(&bytes).map_err(|e| e.to_string())?;
+        let info = crate::info::info_for(&m, &bytes);
+        Ok((Backend::Ferrum(m), info))
+    })
+}

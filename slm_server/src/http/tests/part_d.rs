@@ -3,36 +3,51 @@ use super::*;
 #[tokio::test]
 async fn limit_inflight_sheds_load_and_releases_permits() {
     use tower::ServiceExt;
-    let (tx, _rx) = mpsc::channel();
-    let mk = |permits: usize| {
-        let mut st = state(tx.clone());
-        st.inflight = Arc::new(Semaphore::new(permits));
-        let r = Router::new()
-            .route("/x", post(|| async { "ok" }))
-            .route_layer(axum::middleware::from_fn_with_state(
-                st.clone(),
-                limit_inflight,
-            ));
-        (r, st)
-    };
-    let req = || {
-        axum::http::Request::builder()
-            .method("POST")
-            .uri("/x")
-            .body(axum::body::Body::empty())
-            .unwrap()
-    };
-    let (r, st) = mk(0);
-    let resp = r.oneshot(req()).await.unwrap();
-    assert_eq!(resp.status(), StatusCode::SERVICE_UNAVAILABLE);
-    let (r, st1) = mk(1);
+    let (tx, rx) = mpsc::channel::<Job>();
+    let t = std::thread::spawn(move || {
+        for job in rx {
+            if let Job::Rolling(_, _, r) = job {
+                let _ = r.send(Ok(vec![json!(1)]));
+            }
+        }
+    });
+    let mut st0 = state(tx.clone());
+    st0.inflight = Arc::new(Semaphore::new(0));
+    let e = submit(&st0, |r| {
+        Job::Rolling(vec![], Arc::new(AtomicBool::new(false)), r)
+    })
+    .await
+    .unwrap_err();
+    assert_eq!(e.0, StatusCode::SERVICE_UNAVAILABLE);
+    // Malformed JSON fails with 400 before acquiring an inflight permit (slowloris protection).
+    let r = Router::new()
+        .route("/v1/loglikelihood_rolling", post(loglikelihood_rolling))
+        .with_state(st0.clone());
+    let bad = axum::http::Request::builder()
+        .method("POST")
+        .uri("/v1/loglikelihood_rolling")
+        .header("content-type", "application/json")
+        .body(axum::body::Body::from("{bad"))
+        .unwrap();
+    assert_eq!(
+        r.oneshot(bad).await.unwrap().status(),
+        StatusCode::BAD_REQUEST
+    );
+    let mut st1 = state(tx);
+    st1.inflight = Arc::new(Semaphore::new(1));
     // One permit serves any number of sequential requests (it is returned each time).
     for _ in 0..3 {
-        let resp = r.clone().oneshot(req()).await.unwrap();
-        assert_eq!(resp.status(), StatusCode::OK);
+        let out = submit(&st1, |r| {
+            Job::Rolling(vec![], Arc::new(AtomicBool::new(false)), r)
+        })
+        .await;
+        assert!(out.is_ok());
     }
     assert_eq!(st1.inflight.available_permits(), 1);
-    assert_eq!(st.inflight.available_permits(), 0);
+    assert_eq!(st0.inflight.available_permits(), 0);
+    drop(st0);
+    drop(st1);
+    t.join().unwrap();
 }
 
 #[test]

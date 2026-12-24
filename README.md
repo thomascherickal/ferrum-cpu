@@ -23,7 +23,7 @@ for small models. It is not a runtime for frontier LLMs.
 
 | Property | What it means |
 |---|---|
-| **Few dependencies, each with a reason** | `ferrum_core` has two (`unicode-general-category` and `unicode-normalization`, pure-Rust tables) and hand-writes its threading and matmul kernels. The CLI adds `sha2` and `serde_json`, the server `axum`/`tokio`/`serde`, the browser crate `wasm-bindgen`, and the GUI Tauri plus a few helper crates. A crate is admitted only if it is faster on a benchmark and keeps results deterministic and `wasm32` builds working. `rayon`, `ndarray`, and `faer` were measured and none is in the tree ([Manual §2.2.1](MANUAL.md#221-what-is-used-and-what-was-tried-and-not-kept)). |
+| **Few dependencies, each with a reason** | `ferrum_core` has two (`unicode-general-category` and `unicode-normalization`, pure-Rust tables) and hand-writes its threading and matmul kernels. The CLI adds `sha2`, `serde_json`, and `ctrlc`, the server `axum`/`tokio`/`serde`, the browser crate `wasm-bindgen`, and the GUI Tauri plus a few helper crates. A crate is admitted only if it is faster on a benchmark and keeps results deterministic and `wasm32` builds working. `rayon`, `ndarray`, and `faer` were measured and none is in the tree ([Manual §2.2.1](MANUAL.md#221-what-is-used-and-what-was-tried-and-not-kept)). |
 | **CPU only, deterministic** | Every matmul splits across a worker pool. Training, generation, and evaluation give bit-for-bit identical results at any pool size on one platform (override with `FERRUM_NUM_THREADS`), and a test enforces this. Across operating systems the last float bits can differ (the bits recorded on Linux did not match on macOS and Windows in CI). One knob changes the trained weights: the number of data-parallel training workers, `--threads` (auto = the core count). Fix it to reproduce a run on another machine of the same platform. |
 | **GGUF only** | Every file Ferrum writes is GGUF v3: models, training checkpoints, tokenizer files, and pre-tokenized corpora. The old FINF `.bin` format is removed. |
 | **Runs in llama.cpp, Ollama, and LM Studio** | A trained BPE SLM is a `gpt2`-architecture GGUF. The same file gives the same greedy continuation in Ferrum and in llama.cpp (a test checks this). Models can be as small as about 0.1M parameters. |
@@ -103,8 +103,8 @@ optional.
 ### Build and verify
 
 ```bash
-git clone https://github.com/thomascherickal/Ferrum
-cd Ferrum
+git clone https://github.com/thomascherickal/ferrum-cpu
+cd ferrum-cpu
 cargo build --workspace --release   # LTO + 1 codegen unit; use it for real training
 cargo test  --workspace --release   # all unit + integration tests should pass
 ```
@@ -121,7 +121,7 @@ cargo install --path slm_server     # installs `ferrum-serve`
 
 ```toml
 [dependencies]
-ferrum_core = { git = "https://github.com/thomascherickal/Ferrum" }
+ferrum_core = { git = "https://github.com/thomascherickal/ferrum-cpu" }
 ```
 
 `ferrum_core` forbids `unsafe` code. Its dependencies are the few listed in
@@ -330,7 +330,7 @@ otherwise not in CI.
 <!-- METRICS-SUMMARY-START -->
 ## Project Metrics & Verification Summary
 
-_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-24 · Commit: `efe0956 (2026-12-24)`_
+_Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-24 · Commit: `3fe17e5 (2026-12-24)`_
 
 ### Repository & Codebase Overview
 
@@ -338,52 +338,52 @@ _Auto-generated from [METRICS.md](METRICS.md) · Last updated: 2026-12-24 · Com
 |---|---|---|
 | **Repository Scope** | Pure-Rust SLM Engine & Tauri GUI | Training, inference, GGUF import/export, serving, and evaluation |
 | **Workspace Architecture** | 5 Crates + GUI + Wasm + Python | `ferrum_core`, `slm_cli`, `slm_server`, `slm_wasm`, `ferrum_gui` |
-| **Total Tracked Code Lines** | **98,271** lines (120,999 total across 1,625 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
-| **Rust Codebase Volume** | **71,769** pure code lines | 1393 Rust files (85,272 total physical lines) |
+| **Total Tracked Code Lines** | **103,069** lines (121,978 total across 1,639 files) | Across Rust, JS, Python, HTML, CSS, Shell, and configuration |
+| **Rust Codebase Volume** | **72,576** pure code lines | 1406 Rust files (86,123 total physical lines) |
 | **Memory Safety Invariant** | **100% Safe Rust (`#![forbid(unsafe_code)]`)** | Zero `unsafe` blocks in any crate root or dependency module |
-| **Total Test Suite Volume** | **1,422+ automated tests** | Rust (1,018), GUI (225), Node/DOM (352+), Python (64) |
+| **Total Test Suite Volume** | **1,841+ automated tests** | Rust workspace (1,200), GUI Rust (225), Node/DOM (352+), Python (64) |
 | **Test Suite Health** | **100% Pass (0 failed, 2 ignored)** | Automated CI line coverage suites execute in **~4m 50s (< 5m)** |
-| **Rust Line Coverage** | **99.89%** (34,967 / 35,007 lines) | LLVM-cov gated floor: 99.00% |
-| **GUI Backend Line Coverage**| **100.00%** (6,472 / 6,472 lines) | Tauri IPC backend coverage floor: 100.00% |
-| **Frontend Line Coverage** | **100.00%** (14 / 14 UI files) | Node.js DOM unit, flow, accessibility & streaming suites |
-| **Python Coverage** | **100.00%** (153 / 153 statements) | LightEval adapter stubs & evaluation scaffolding |
+| **Rust Line Coverage** | **99.89%** (34,967 / 35,007 lines) | LLVM-cov CI gated floor: 99% |
+| **GUI Backend Line Coverage**| **100.00%** (6,472 / 6,472 lines) | Tauri IPC backend CI coverage floor: 98% |
+| **Frontend Line Coverage** | **100.00%** (14 / 14 UI files) | Node.js DOM unit, flow, accessibility & streaming suites (CI floor: 98%) |
+| **Python Coverage** | **100.00%** (153 / 153 statements) | LightEval adapter stubs & evaluation scaffolding (CI floor: 100%) |
 
 ### Source Code Distribution
 
 | Language | Files | Code Lines | Comments | Blank Lines | Total Lines | Code Share |
 |---|---|---|---|---|---|---|
-| **Rust (.rs)** | 1393 | 69,368 | 10,079 | 5,825 | 85,272 | 70.6% |
-| **Markdown (.md)** | 33 | 12,344 | 1,461 | 3,107 | 16,912 | 12.6% |
-| **JavaScript (.js)** | 131 | 7,819 | 856 | 601 | 9,276 | 8.0% |
-| **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.3% |
-| **Python (.py)** | 22 | 1,122 | 22 | 280 | 1,424 | 1.1% |
-| **HTML (.html)** | 2 | 838 | 0 | 34 | 872 | 0.9% |
-| **Shell (.sh)** | 15 | 617 | 146 | 108 | 871 | 0.6% |
-| **YAML (.yml, .yaml)** | 5 | 489 | 46 | 17 | 552 | 0.5% |
-| **TOML (.toml)** | 9 | 238 | 44 | 46 | 328 | 0.2% |
-| **CSS (.css)** | 2 | 249 | 33 | 23 | 305 | 0.3% |
-| **Total Repository** | **1,625** | **98,271** | **12,687** | **10,041** | **120,999** | **100.0%** |
+| **Rust (.rs)** | 1406 | 72,576 | 7,682 | 5,865 | 86,123 | 70.4% |
+| **Markdown (.md)** | 33 | 13,817 | 0 | 3,110 | 16,927 | 13.4% |
+| **JavaScript (.js)** | 132 | 7,883 | 859 | 606 | 9,348 | 7.6% |
+| **JSON (.json)** | 13 | 5,187 | 0 | 0 | 5,187 | 5.0% |
+| **Python (.py)** | 22 | 1,124 | 22 | 280 | 1,426 | 1.1% |
+| **Shell (.sh)** | 15 | 636 | 144 | 109 | 889 | 0.6% |
+| **HTML (.html)** | 2 | 838 | 0 | 34 | 872 | 0.8% |
+| **YAML (.yml, .yaml)** | 5 | 513 | 46 | 18 | 577 | 0.5% |
+| **TOML (.toml)** | 9 | 235 | 44 | 45 | 324 | 0.2% |
+| **CSS (.css)** | 2 | 260 | 22 | 23 | 305 | 0.3% |
+| **Total Repository** | **1,639** | **103,069** | **8,819** | **10,090** | **121,978** | **100.0%** |
 
 ### Rust Crate Breakdown
 
 | Crate Name | Purpose / Role | Files | Code Lines | Comments | Blank Lines | Total Lines | Unsafe Blocks |
 |---|---|---|---|---|---|---|---|
 | **`ferrum_core`** | Core neural tensor math, transformer layers, KV cache, tokenizer, BPE | 678 | 34,279 | 4,640 | 2,867 | 41,786 | **0** (`forbid`) |
-| **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, finetune | 262 | 13,938 | 893 | 1,047 | 15,878 | **0** (`forbid`) |
-| **`slm_server`** | OpenAI-compatible HTTP serving daemon (`/v1/models`, `/v1/completions`) | 87 | 4,634 | 337 | 395 | 5,366 | **0** (`forbid`) |
+| **`slm_cli`** | CLI subcommands: train, generate, eval, gguf-export, finetune | 263 | 14,131 | 894 | 1,056 | 16,081 | **0** (`forbid`) |
+| **`slm_server`** | HTTP inference server (`/health`, `/v1/info`, `/v1/loglikelihood`, `/v1/loglikelihood_rolling`, `/v1/generate`) | 92 | 4,813 | 342 | 406 | 5,561 | **0** (`forbid`) |
 | **`slm_wasm`** | WebAssembly bindings for browser-based client inference & web worker | 30 | 1,283 | 185 | 135 | 1,603 | **0** (`forbid`) |
-| **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 246 | 13,291 | 1,256 | 992 | 15,539 | **0** (`forbid`) |
-| **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 90 | 4,344 | 367 | 389 | 5,100 | **0** (`forbid`) |
-| **Total Rust** | **Workspace & GUI** | **1393** | **71,769** | **7,678** | **5,825** | **85,272** | **0** |
+| **`ferrum_gui`** | Tauri 2.0 desktop frontend & IPC bridge (hardware detection, sizing) | 253 | 13,685 | 1,254 | 1,012 | 15,951 | **0** (`forbid`) |
+| **`tests`** | Workspace integration, runtime compatibility, and E2E test suite | 90 | 4,385 | 367 | 389 | 5,141 | **0** (`forbid`) |
+| **Total Rust** | **Workspace & GUI** | **1406** | **72,576** | **7,682** | **5,865** | **86,123** | **0** |
 
 ### Test Coverage & Verification
 
 | Test Suite | Target Scope | Line Coverage | Function Coverage | Region / Branch Coverage | Suite Duration | Gate Status |
 |---|---|---|---|---|---|---|
-| **Rust Workspace** | `scripts/coverage.sh --rust` | **99.89%** (34,967 / 35,007) | **99.92%** (3,813 / 3,816) | 99.00% (68,795 / 69,489) | ~4m 15s | **PASS** (Floor: 99.0%) |
-| **Ferrum GUI Backend** | `scripts/coverage.sh --gui` | **100.00%** (6,472 / 6,472) | **100.00%** (711 / 711) | 99.11% (11,539 / 11,643) | ~21s | **PASS** (Floor: 100.0%) |
-| **Frontend UI (DOM / Node)** | `scripts/coverage.sh --js` | **100.00%** (14 / 14 files) | **100.00%** | 93.81% (branch) | ~6s | **PASS** (Floor: 100.0%) |
-| **Evaluation Suite (Python)**| `scripts/coverage.sh --py` | **100.00%** (153 / 153 stmts) | **100.00%** | 100.00% | ~6s | **PASS** (Floor: 100.0%) |
+| **Rust Workspace** | `scripts/coverage.sh --rust` | **99.89%** (34,967 / 35,007) | **99.92%** (3,813 / 3,816) | 99.00% (68,795 / 69,489) | ~4m 15s | **PASS** (CI Floor: 99%) |
+| **Ferrum GUI Backend** | `scripts/coverage.sh --gui` | **100.00%** (6,472 / 6,472) | **100.00%** (711 / 711) | 99.11% (11,539 / 11,643) | ~21s | **PASS** (CI Floor: 98%) |
+| **Frontend UI (DOM / Node)** | `scripts/coverage.sh --js` | **100.00%** (14 / 14 files) | **100.00%** | 93.81% (branch) | ~6s | **PASS** (CI Floor: 98%) |
+| **Evaluation Suite (Python)**| `scripts/coverage.sh --py` | **100.00%** (153 / 153 stmts) | **100.00%** | 100.00% | ~6s | **PASS** (CI Floor: 100%) |
 | **Combined Full Suite** | `scripts/coverage.sh --all` | **> 99.9% Overall** | **> 99.9% Overall** | **> 98.9% Overall** | **~4m 50s** | **ALL GATES PASS** |
 
 _For comprehensive details, memory bounds, and modularization logs, see [METRICS.md](METRICS.md)._

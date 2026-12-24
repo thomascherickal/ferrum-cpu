@@ -37,11 +37,18 @@ pub(super) fn check(
     Ok(())
 }
 
-/// Queue a job on the model thread and await its reply.
+/// Queue a job on the model thread and await its reply. Acquires an in-flight permit here
+/// (after JSON extraction and validation) so slow or malformed bodies cannot exhaust permits.
 pub(super) async fn submit(
     s: &AppState,
     make: impl FnOnce(Reply) -> Job,
 ) -> Result<Json<Value>, ApiError> {
+    let _permit = s.inflight.clone().try_acquire_owned().map_err(|_| {
+        ApiError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            format!("too many requests in flight (max {MAX_INFLIGHT})"),
+        )
+    })?;
     let stopped = || {
         ApiError(
             StatusCode::SERVICE_UNAVAILABLE,
@@ -52,44 +59,11 @@ pub(super) async fn submit(
     s.jobs.send(make(tx)).map_err(|_| stopped())?;
     match rx.await {
         Ok(Ok(results)) => Ok(Json(json!({"results": results}))),
-        Ok(Err(e)) => Err(ApiError(StatusCode::UNPROCESSABLE_ENTITY, e)),
+        Ok(Err(JobError::Model(e))) => Err(ApiError(StatusCode::UNPROCESSABLE_ENTITY, e)),
+        Ok(Err(JobError::Panic)) => Err(ApiError(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "internal server error".into(),
+        )),
         Err(_) => Err(stopped()),
     }
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct LlRequest {
-    pub(super) context: String,
-    pub(super) continuation: String,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct LlBody {
-    pub(super) requests: Vec<LlRequest>,
-}
-
-pub(super) async fn loglikelihood(
-    State(s): State<AppState>,
-    body: Result<Json<LlBody>, JsonRejection>,
-) -> Result<Json<Value>, ApiError> {
-    let Json(b) = body.map_err(reject)?;
-    let lens = b
-        .requests
-        .iter()
-        .map(|r| r.context.chars().count() + r.continuation.chars().count());
-    check(&s, b.requests.len(), lens)?;
-    let reqs = b
-        .requests
-        .into_iter()
-        .map(|r| (r.context, r.continuation))
-        .collect();
-    submit(&s, |tx| Job::Score(reqs, tx)).await
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-pub(super) struct RollingBody {
-    pub(super) texts: Vec<String>,
 }

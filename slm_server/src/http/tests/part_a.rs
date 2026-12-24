@@ -60,9 +60,11 @@ async fn submit_reports_stopped_model_thread() {
     // Receiver gone: send fails.
     let (tx, rx) = mpsc::channel();
     drop(rx);
-    let e = submit(&state(tx), |r| Job::Rolling(vec![], r))
-        .await
-        .unwrap_err();
+    let e = submit(&state(tx), |r| {
+        Job::Rolling(vec![], Arc::new(AtomicBool::new(false)), r)
+    })
+    .await
+    .unwrap_err();
     assert_eq!(
         (e.0, e.1.as_str()),
         (StatusCode::SERVICE_UNAVAILABLE, "model thread stopped")
@@ -70,10 +72,22 @@ async fn submit_reports_stopped_model_thread() {
     // Thread takes the job but drops the reply without answering.
     let (tx, rx) = mpsc::channel();
     let t = std::thread::spawn(move || drop(rx.recv().unwrap()));
-    let e = submit(&state(tx), |r| Job::Rolling(vec![], r))
-        .await
-        .unwrap_err();
+    let e = submit(&state(tx), |r| {
+        Job::Rolling(vec![], Arc::new(AtomicBool::new(false)), r)
+    })
+    .await
+    .unwrap_err();
     t.join().unwrap();
+    assert_eq!(
+        (e.0, e.1.as_str()),
+        (StatusCode::SERVICE_UNAVAILABLE, "model thread stopped")
+    );
+}
+
+#[tokio::test]
+async fn health_is_503_when_model_thread_gone() {
+    let (tx, _rx) = mpsc::channel();
+    let e = health(State(state(tx))).await.unwrap_err();
     assert_eq!(
         (e.0, e.1.as_str()),
         (StatusCode::SERVICE_UNAVAILABLE, "model thread stopped")

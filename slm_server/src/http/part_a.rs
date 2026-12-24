@@ -45,21 +45,15 @@ pub(super) fn router((jobs, info, alive): Spawned, limits: Limits) -> (Router, I
         repetition_penalty: limits.repetition_penalty,
         inflight: Arc::new(Semaphore::new(MAX_INFLIGHT)),
     };
-    let posts = Router::new()
-        .route("/v1/loglikelihood", post(loglikelihood))
-        .route("/v1/loglikelihood_rolling", post(loglikelihood_rolling))
-        .route("/v1/generate", post(generate))
-        .route_layer(axum::middleware::from_fn_with_state(
-            state.clone(),
-            limit_inflight,
-        ));
     let router = Router::new()
         .route("/health", get(health))
         .route(
             "/v1/info",
             get(|State(s): State<AppState>| async move { Json((*s.info).clone()) }),
         )
-        .merge(posts)
+        .route("/v1/loglikelihood", post(loglikelihood))
+        .route("/v1/loglikelihood_rolling", post(loglikelihood_rolling))
+        .route("/v1/generate", post(generate))
         .layer(DefaultBodyLimit::max(limits.max_body))
         .fallback(|| async { ApiError(StatusCode::NOT_FOUND, "not found".into()) })
         .method_not_allowed_fallback(|| async {
@@ -67,22 +61,6 @@ pub(super) fn router((jobs, info, alive): Spawned, limits: Limits) -> (Router, I
         })
         .with_state(state);
     (router, info)
-}
-
-/// Admit a POST only while fewer than [`MAX_INFLIGHT`] are in flight.
-pub(super) async fn limit_inflight(
-    State(s): State<AppState>,
-    req: Request,
-    next: Next,
-) -> Response {
-    match s.inflight.clone().try_acquire_owned() {
-        Ok(_permit) => next.run(req).await,
-        Err(_) => ApiError(
-            StatusCode::SERVICE_UNAVAILABLE,
-            format!("too many requests in flight (max {MAX_INFLIGHT})"),
-        )
-        .into_response(),
-    }
 }
 
 /// Liveness: 503 once the model thread is gone.

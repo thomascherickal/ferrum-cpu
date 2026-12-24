@@ -32,4 +32,5 @@ fn status(addr: SocketAddr, method: &str, path: &str, auth: Option<&str>) -> u16
     out.split(' ').nth(1).unwrap().parse().unwrap()
 }
 
+mod guards;
 mod part_a;

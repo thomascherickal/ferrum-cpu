@@ -8,6 +8,7 @@ use crate::info::Info;
 use crate::load::{load, ModelFile};
 use serde_json::Value;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Weak};
 use tokio::sync::oneshot;
 

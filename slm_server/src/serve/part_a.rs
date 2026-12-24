@@ -16,36 +16,10 @@ pub struct Bound {
     pub(super) router: Router,
 }
 
-#[derive(Clone)]
-pub(super) struct Tally {
-    pub(super) requests: Arc<AtomicU64>,
-    pub(super) log: Option<RequestLog>,
-}
-
-/// Count every request and, when asked, log it. The outermost layer, so it sees what the token
-/// gate rejects too.
-pub(super) async fn tally(State(t): State<Tally>, req: Request, next: Next) -> Response {
-    let (method, path) = (req.method().clone(), req.uri().path().to_string());
-    let resp = next.run(req).await;
-    t.requests.fetch_add(1, Ordering::Relaxed);
-    if let Some(log) = &t.log {
-        // The path is the client's; keep a hostile one from flooding a log view.
-        let path: String = path.chars().take(120).collect();
-        log(format!("{method} {path} -> {}", resp.status().as_u16()));
-    }
-    resp
-}
-
 /// Check that `cfg` may listen where it asks, load the model and bind. Blocking work (reading
 /// and parsing the model) happens here, before the socket opens.
 pub async fn bind(cfg: Config, request_log: Option<RequestLog>) -> Result<Bound, String> {
-    if cfg.token.is_none() && !cfg.allow_unauthenticated && !is_loopback(&cfg.host) {
-        return Err(format!(
-            "refusing to listen on non-loopback host {} without a bearer token: set FERRUM_TOKEN \
-(or --token), or pass --allow-unauthenticated",
-            cfg.host
-        ));
-    }
+    check_loopback_guard(&cfg, is_loopback(&cfg.host), &format!("host {}", cfg.host))?;
     let (router, info) = app_from_file(&cfg.model, cfg.quant, cfg.force, cfg.limits.clone())?;
     let router = match &cfg.token {
         Some(t) => with_bearer_token(router, t),
@@ -63,7 +37,8 @@ pub async fn bind(cfg: Config, request_log: Option<RequestLog>) -> Result<Bound,
         .await
         .map_err(|e| format!("cannot bind {}:{}: {e}", cfg.host, cfg.port))?;
     let addr = crate::str_err(listener.local_addr())?;
-    let auth = match (&cfg.token, is_loopback(&cfg.host)) {
+    check_loopback_guard(&cfg, addr.ip().is_loopback(), &format!("address {addr}"))?;
+    let auth = match (&cfg.token, addr.ip().is_loopback()) {
         (Some(_), _) => "ON (bearer token required, except GET /health)",
         (None, true) => "OFF (loopback only)",
         (None, false) => "OFF (--allow-unauthenticated: anyone who can reach this port can use it)",

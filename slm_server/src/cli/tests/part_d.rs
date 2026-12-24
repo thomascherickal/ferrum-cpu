@@ -46,3 +46,15 @@ async fn run_bind_failure() {
     std::fs::remove_file(path).ok();
     assert!(e.starts_with("cannot bind 256.256.256.256:0"), "{e}");
 }
+
+#[test]
+fn token_accepts_leading_dash_except_help() {
+    for tok in ["-secret", "--abc-123", "-"] {
+        let c = parse_args(&a(&["--model", "m", "--token", tok])).unwrap();
+        assert_eq!(c.token.as_deref(), Some(tok));
+    }
+    for help in ["-h", "--help"] {
+        let e = parse_args(&a(&["--model", "m", "--token", help])).unwrap_err();
+        assert_eq!(e, "--token needs a value");
+    }
+}

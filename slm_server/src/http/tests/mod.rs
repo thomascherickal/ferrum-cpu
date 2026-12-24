@@ -16,6 +16,10 @@ use std::time::{Duration, Instant};
 mod support;
 use support::*;
 
+fn no_cancel() -> Arc<AtomicBool> {
+    Arc::new(AtomicBool::new(false))
+}
+
 mod part_a;
 mod part_b;
 mod part_c;

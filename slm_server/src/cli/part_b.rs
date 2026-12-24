@@ -35,9 +35,16 @@ pub fn parse_args(args: &[String]) -> Result<Parsed, String> {
         if !KNOWN.contains(&name.as_str()) {
             return Err(format!("unknown flag {name} (valid: {})", KNOWN.join(" ")));
         }
+        let allow_dash = name == "--token";
         let v = it
             .next()
-            .filter(|v| !v.starts_with('-'))
+            .filter(|v| {
+                if allow_dash {
+                    v.as_str() != "-h" && v.as_str() != "--help"
+                } else {
+                    !v.starts_with('-')
+                }
+            })
             .ok_or(format!("{name} needs a value"))?;
         match name.as_str() {
             "--model" => model = v.clone(),

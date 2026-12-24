@@ -29,9 +29,9 @@ pub(super) const KNOWN: &[&str] = &[
 
 /// Hosts that only accept connections from this machine.
 pub fn is_loopback(host: &str) -> bool {
-    ["127.0.0.1", "::1", "localhost"]
-        .iter()
-        .any(|h| host.eq_ignore_ascii_case(h))
+    host.parse::<std::net::IpAddr>()
+        .is_ok_and(|ip| ip.is_loopback())
+        || host.eq_ignore_ascii_case("localhost")
 }
 
 #[derive(Clone, Debug, PartialEq)]
